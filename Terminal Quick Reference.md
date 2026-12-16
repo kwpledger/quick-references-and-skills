@@ -4,7 +4,7 @@
 
 **Verified (and occasionally updated) by:** Claude
 
-**Last updated:** September 29, 2026
+**Last updated:** December 10, 2026
 
 CMD, PowerShell, Bash — plus paths, redirection, and orientation.
 
@@ -156,6 +156,28 @@ cd "C:\Unity Projects\RHWM Emergency Response v0.5"
 
 In Windows File Explorer: right-click empty space inside the folder --> **Open in Terminal**. PowerShell opens already in that folder. Hold Ctrl and Shift while clicking **Open in Terminal** to open PowerShell in administrator mode.
 
+### Passing a value from CMD to PowerShell (hybrid `.bat` files)
+
+A path pasted into a quoted string breaks if the path itself contains a quote. `C:\Users\Kevin's Desktop PC` ends a `'...'` string at the apostrophe. Hand the value over as an **environment variable** instead:
+
+```bat
+set "SELF=%~f0"
+powershell -NoProfile -Command "$f=$env:SELF; Get-Content -LiteralPath $f"
+```
+
+1. `set "SELF=..."` stores the value in cmd's environment.
+2. The `powershell`/`pwsh` child process gets a copy of that environment.
+3. PowerShell reads it as `$env:SELF`. The path never appears in the command text, so no character in it can break the quoting.
+
+| Written in PowerShell | PowerShell reads it as | Result |
+|---|---|---|
+| `$f=SELF` | A command named `SELF` | Error: "not recognized" |
+| `$f='SELF'` | The literal text S-E-L-F | Looks for a file named `SELF` |
+| `$f=$env:SELF` | The environment variable `SELF` | ✅ The real path |
+| `$f='%~f0'` | Whatever cmd pasted in | Breaks on any path with an apostrophe |
+
+Same variable, different syntax per shell: `%SELF%` in CMD · `$env:SELF` in PowerShell · `$SELF` in Bash.
+
 ---
 
 ## 7. Things I Learned the Hard Way
@@ -166,3 +188,4 @@ In Windows File Explorer: right-click empty space inside the folder --> **Open i
 - PowerShell opens in `C:\Users\<me>` by default. `cd` to the project folder **before** running Git commands.
 - `cmd1 && cmd2` chaining requires PowerShell 7. If it throws a syntax error, you're in Windows PowerShell 5.1 — check with `$PSVersionTable.PSVersion`. See §1.1.
 - Quote paths with spaces. Always.
+- An apostrophe in a path (Helios: `Kevin's Desktop PC`) breaks `'%~f0'` inside a PowerShell command. Use `set "SELF=%~f0"` and `$env:SELF`. See §6, "Passing a value from CMD to PowerShell."
