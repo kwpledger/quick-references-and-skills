@@ -2,9 +2,9 @@
  
 **Authored by:** Kevin Pledger
  
-**Verified (and occasionally updated) by:** Claude
+**Verified (and occasionally updated) by:** Claude and ChatGPT/Codex
  
-**Last updated:** October 28, 2026
+**Last updated:** December 16, 2026
  
 Navigation, the G/R/S grammar, modeling, export to Unity and Unreal, and getting un-lost.
  
@@ -19,7 +19,7 @@ Navigation, the G/R/S grammar, modeling, export to Unity and Unreal, and getting
 ## 1. Viewport Navigation
  
 | Key | Does |
-|---|---|
+| --- | --- |
 | Middle Click (hold) + drag | Orbit |
 | `Shift` + Middle drag | Pan |
 | Scroll / `Ctrl` + Middle drag | Zoom |
@@ -42,7 +42,7 @@ Navigation, the G/R/S grammar, modeling, export to Unity and Unreal, and getting
 ## 2. Selecting
  
 | Key | Does |
-|---|---|
+| --- | --- |
 | Left Click | Select |
 | `Shift` + Click | Add to selection / make active (click twice to deselect) |
 | `A` | Select all |
@@ -64,16 +64,16 @@ Navigation, the G/R/S grammar, modeling, export to Unity and Unreal, and getting
 Blender transforms are sentences: **verb --> axis --> amount --> confirm.**
  
 | Step | Keys | Example |
-|---|---|---|
+| --- | --- | --- |
 | Verb | `G` (grab/move) · `R` (rotate) · `S` (scale) | `R` |
 | Axis | `X` / `Y` / `Z` — press **twice** for local axis · `Shift` + axis = everything *except* that axis | `Z` |
 | Amount | Type a number (negatives allowed) | `90` |
 | Confirm / cancel | Left Click or `Enter` / Right Click or `Esc` | `Enter` |
  
-So `R` `Z` `9` `0` `Enter` rotates 90° around Z. `G` `G` (Edit Mode) is **edge/vertex slide**.
+> So `R` `Z` `9` `0` `Enter` rotates 90° around Z. `G` `G` (Edit Mode) is **edge/vertex slide**.
  
 | Key | Does |
-|---|---|
+| --- | --- |
 | Hold `Ctrl` while transforming | Snap |
 | Hold `Shift` while transforming | Precision (slow) |
 | `Shift` + `Tab` | Toggle snapping on/off |
@@ -92,7 +92,7 @@ So `R` `Z` `9` `0` `Enter` rotates 90° around Z. `G` `G` (Edit Mode) is **edge/
 ## 4. Modes, Adding, Deleting, Organizing
  
 | Key | Does |
-|---|---|
+| --- | --- |
 | `Tab` | Toggle Object Mode ↔ Edit Mode |
 | `Ctrl` + `Tab` | Mode pie (Sculpt, Weight Paint, Pose…) |
 | `Shift` + `A` | Add menu (mesh, light, camera, empty…) — lands at the **3D cursor** |
@@ -118,7 +118,7 @@ So `R` `Z` `9` `0` `Enter` rotates 90° around Z. `G` `G` (Edit Mode) is **edge/
 ## 5. Edit Mode Modeling
  
 | Key | Does |
-|---|---|
+| --- | --- |
 | `1` / `2` / `3` (top row) | Vertex / edge / face select mode |
 | `E` | Extrude |
 | `I` | Inset faces |
@@ -141,7 +141,7 @@ So `R` `Z` `9` `0` `Enter` rotates 90° around Z. `G` `G` (Edit Mode) is **edge/
 Properties panel --> wrench tab --> **Add Modifier**. The stack runs **top to bottom**, so order changes the result.
  
 | Modifier | Typical use |
-|---|---|
+| --- | --- |
 | **Mirror** | Model half, get both halves — enable **Clipping** so center vertices don't drift apart |
 | **Subdivision Surface** | Smooth a low-poly cage. Shortcut: `Ctrl` + `1`–`5` in Object Mode sets the level |
 | **Bevel** | Catch-light edges without hand-modeling them (needs applied scale — §3) |
@@ -158,7 +158,7 @@ Properties panel --> wrench tab --> **Add Modifier**. The stack runs **top to bo
 ## 7. Shading, Materials, Rendering
  
 | Key / Path | Does |
-|---|---|
+| --- | --- |
 | `Z` | Shading pie: Wireframe · Solid · Material Preview · Rendered |
 | `Shift` + `Z` | Toggle wireframe |
 | `F12` | Render a still image |
@@ -174,7 +174,7 @@ Properties panel --> wrench tab --> **Add Modifier**. The stack runs **top to bo
 ## 8. Animation Basics
  
 | Key | Does |
-|---|---|
+| --- | --- |
 | `I` | Insert keyframe on the default channels (location, rotation, scale) — no menu since Blender 4.1 |
 | `K` | Keying set menu (choose exactly what gets keyed) |
 | `Alt` + `I` | Delete keyframe on the current frame |
@@ -187,23 +187,63 @@ Properties panel --> wrench tab --> **Add Modifier**. The stack runs **top to bo
 > **Auto Keying** is the record button in the Timeline — same trap as Unity's record button. **Turn it off when done**, or every layout nudge becomes a keyframe.
  
 **Frame rate** lives in Properties --> **Output** tab. Match it to the engine target (RHWM is **60 fps**) *before* animating; retiming afterward stretches every key.
+
+**Animation frame rate and game frame rate are independent.** Follow the project's animation and export conventions. Changing Blender's frame rate after placing keyframes changes the animation's duration unless you retime the keys.
  
 ---
  
 ## 9. Exporting to a Game Engine
  
-`File --> Export --> FBX (.fbx)`. Save these settings as an **Operator Preset** (the `+` beside the presets dropdown at the top of the export dialog) so you only set them once.
+`File --> Export --> glTF 2.0 (.glb/.gltf)`. Save these settings as an **Operator Preset** (the `+` beside the presets dropdown at the top of the export dialog) so you only set them once.
+
+### The Differences Between the `.glb` and `.gltf`
+
+Both options export the exact same 3D data (meshes, materials, animations, and PBR shaders) using the Khronos glTF 2.0 specification—the only difference is how the files are packaged. The dropdown menu under "glTF 2.0" has three choices:
+
+1. glTF Binary (`.glb`)
+
+    This packs everything into a single binary file.
+    - What you get: One `.glb` file containing the JSON scene structure, binary geometry data, and all image textures.
+    - Pros: Impossible to lose or break texture links when moving files around; fastest to load on the web or in game engines (only one file request).
+    - Cons: Not human-readable. You cannot open it in a text editor to quickly tweak a material name or swap a texture without re-exporting.
+
+2. glTF Separate (`.gltf` + `.bin` + textures)
+
+    This splits your model into multiple linked files.
+    - What you get: A human-readable `.gltf` text file (JSON) describing the scene hierarchy and materials, a `.bin` file holding the heavy mesh/animation data, and separate image files (`.png`, `.jpg`) for your textures.
+    - Pros: Easy to inspect or edit in a text editor; great for version control (like Git) or projects where multiple 3D models share the exact same texture files without duplicating them.
+    - Cons: If you move the .gltf file without its accompanying `.bin` or texture folder, the model breaks.
+
+3. glTF Embedded (`.gltf`)
+
+    This stores everything inside a single text-based JSON file.
+    - What you get: One `.gltf` file where the geometry and textures are converted into long Base64 text strings inside the JSON.
+    - Pros: Single file like a `.glb`, yet still readable as text.
+    - Cons: Base64 encoding bloats the file size by roughly 20–30% and takes longer to parse, making it rarely used in production.
+
+| Feature | GLB (`.glb`) | glTF Separate (`.gltf`) | glTF Embedded (`.gltf`) |
+| --- | --- | --- | --- |
+| File Count | 1 single file | Multiple (`.gltf`, `.bin`, images) | 1 single file |
+| File Size | Smallest / standard | Same total size as GLB | ~20–30% larger |
+| Human-Readable | No (binary) | Yes (JSON) | Yes (JSON + Base64) |
+| Best Use Case | Game engines, web/AR, sharing | Editing textures, Git, debugging | Quick text-based inspection |
+
+> **Which should you pick?**
+> 
+> Use GLB by default. Unless you specifically need to swap out texture files manually after exporting or track asset changes in Git, `.glb` is cleaner, self-contained, and less prone to missing-asset errors. (Note: If you are importing into Unity, Unity doesn't support glTF/GLB natively out of the box—you'll need a free package like Unity's official glTFast package to read either format.)
  
 ### Before every export
  
-- [ ] `Ctrl` + `A` --> **All Transforms** on static props (§3)
+- [ ] `Ctrl` + `A` --> **Rotation & Scale** on static props
+- [ ] Verify the object's origin is where the engine should pivot
+- [ ] Apply Location only when deliberately baking the object's position into its mesh
 - [ ] Normals checked with Face Orientation (§5)
-- [ ] Origin where the engine should pivot (usually base-center for props)
 - [ ] Objects named meaningfully — the names become the engine's names
+
 ### Settings worth knowing
  
 | Setting | Recommended | Why |
-|---|---|---|
+| --- | --- | --- |
 | **Limit to → Selected Objects** | ✓ | Export only what you meant to |
 | **Object Types** | Mesh, Armature (Empty if needed) | ⚠️ **Leave Camera and Light unchecked** — this prevents the bundled-lights problem in the Unity reference §6 at the source |
 | **Apply Scalings** | FBX Units Scale | Lands at scale `1` in-engine |
@@ -211,15 +251,28 @@ Properties panel --> wrench tab --> **Add Modifier**. The stack runs **top to bo
 | **Path Mode / Embed Textures** | Copy + Embed | Textures travel inside the FBX (Unity extracts them to `.fbm`) |
 | **Bake Animation** | ✓ only if the object is animated | Otherwise it's dead weight |
  
+### The One-Meter Cube Test
+
+Before trusting a new export preset, export a 1 m × 1 m × 1 m cube.
+
+| Application | Expected dimensions |
+| --- | --- |
+| Blender | 1 × 1 × 1 meters |
+| Unity | 1 × 1 × 1 units (standard convention) |
+| Unreal | 100 × 100 × 100 centimeters |
+
+Also verify the object's forward direction, pivot, and scale. Fix the pipeline before exporting an entire collection of assets.
+
 ### Unity: the −90° rotation
  
 Blender is **Z-up**; Unity is **Y-up**. Exported with defaults, props often arrive with **Rotation X = −90** on the root. Pick one fix:
  
 1. Unity side: FBX importer --> Model tab --> **Bake Axis Conversion** ✓
 2. Blender side: FBX export --> **Apply Transform** ✓ (marked experimental — fine for static meshes, can misbehave with armatures)
+
 ### Unreal: different units, same up-axis
  
-Unreal is **Z-up like Blender** but works in **centimeters**. Static meshes exported with the settings above generally arrive at correct size and orientation. Character rigs have known quirks (an extra root bone, scale surprises) — see `Unreal Quick Reference.md` §8 and verify with your first character before trusting a pipeline.
+Unreal is **Z-up like Blender** but works in **centimeters**. Static meshes exported with the settings above generally arrive at correct size and orientation. Character rigs have known quirks (an extra root bone, scale surprises) — see `Unreal Engine Quick Reference.md` §8 and verify with your first character before trusting a pipeline.
  
 ---
  
@@ -228,7 +281,7 @@ Unreal is **Z-up like Blender** but works in **centimeters**. Static meshes expo
 Relevant for writing scripts and for reading what Blender MCP is doing.
  
 | Where | What |
-|---|---|
+| --- | --- |
 | **Scripting** workspace (top tabs) | Text editor + Python console + Info log |
 | **Info** editor | Logs the Python equivalent of **every click you make** — the fastest way to learn the API |
 | `Edit --> Preferences --> Interface --> Python Tooltips` | Hover any button to see its Python path |
@@ -245,7 +298,7 @@ If an add-on or MCP connection breaks right after an auto-update, suspect the ad
 ## 11. "I'm Lost" — Rescue Table
  
 | Symptom | Fix |
-|---|---|
+| --- | --- |
 | Can't find the object | Select it in the Outliner, hover viewport, `Numpad .` |
 | View is sideways / upside down | `` ` `` pie --> pick a view, or `Numpad 1` |
 | Everything else vanished | You're in local view — `Numpad /` |
@@ -262,4 +315,3 @@ If an add-on or MCP connection breaks right after an auto-update, suspect the ad
 - The Microsoft Store version **auto-updates**, and an update can break add-ons (Blender MCP included) without touching your files. After an update, first launch may offer to import the previous version's settings — accept it, or your preferences and add-ons look "gone."
 - Shortcuts act on the editor **under the mouse**. Half of "Blender ignored my keypress" is the cursor sitting over the Outliner.
 - Scale applied, normals checked, cameras and lights left out — before every export.
-- 

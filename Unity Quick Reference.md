@@ -2,15 +2,17 @@
 
 **Authored by:** Kevin Pledger
 
-**Verified (and occasionally updated) by:** Claude
+**Verified (and occasionally updated) by:** Claude and ChatGPT/Codex
 
-**Last updated:** September 29, 2026
+**Last updated:** December 16, 2026
 
 Animation, gamification, asset import, and Git survival.
 
 ---
 
-**RHWM Project constants:** Unity **6.6 (6000.6.0f1)** · URP · Timeline · Cinemachine · new Input System · StarterAssets third-person controller · **60 fps (not 30)** · **Web (WebGL 2) build target**
+**RHWM Project constants:** Unity **6.6 (6000.6.9f1)** · URP · Timeline · Cinemachine · new Input System · StarterAssets third-person controller · **60 fps (not 30)** · **Web (WebGL 2) build target**
+
+**IMPORTANT:** Before updating the project to Unity 6.7, duplicate the folder and run the update in a sandbox. This is how I found out the Unity 6000.7.0f1 would have broken several packages.
 
 > ⚠️ **This file is general Unity knowledge. Where it disagrees with the RHWM project docs, the project docs win.** Two sections have been overtaken by decisions made in that project and are annotated in place: **§2's Video Player table** (now reversed) and **§6** (superseded by `docs/PIPELINE.md`). The project's own reference set is `CLAUDE.md` plus `docs/ARCHITECTURE.md`, `docs/PIPELINE.md`, `docs/DECISIONS.md`.
 
@@ -19,7 +21,7 @@ Animation, gamification, asset import, and Git survival.
 ## 1. Viewport Navigation
 
 | Key | Does |
-|---|---|
+| --- | --- |
 | `F` | Focus camera on selected object (fixes the zoom/pivot lag) |
 | `Alt` + Left Click | Orbit camera around the focused object |
 | `Alt` + Right Click | Smooth zoom (often more precise than the scroll wheel) |
@@ -31,7 +33,7 @@ Animation, gamification, asset import, and Git survival.
 ## 2. Animation & Timeline
 
 | Shortcut / Path | Opens |
-|---|---|
+| --- | --- |
 | `Ctrl` + `6` | Animation window — for animating individual objects |
 | `Window --> Sequencing` | Timeline window — for multi-object cutscenes |
 
@@ -64,7 +66,7 @@ Animation, gamification, asset import, and Git survival.
 > **WebGL settings, which is what this project builds:** VideoPlayer **`Play On Awake` OFF**, **`Skip On Drop` OFF**. A `PlayVideoOnEnable` script on each `Display_*` RawImage preserves the Activation-Track semantics the ON setting used to provide. Full contract: `docs/ARCHITECTURE.md` §2.
 
 | Setting | What it actually does |
-|---|---|
+| --- | --- |
 | **Play On Awake** | Misleadingly named — fires on `OnEnable`, the moment the GameObject becomes active, **not** at scene load. ⚠️ **OFF** for URL-sourced WebGL video on an always-active rig (see the banner above). ON only applies to the legacy embedded-VideoClip pattern, where the Activation Track toggles the player's own GameObject. |
 | **Skip On Drop** | ⚠️ **OFF.** Lets the player drop frames to hold wall-clock sync — which desynchronizes it from the Timeline that is cueing signals against it. |
 | **Wait For First Frame** | A loading buffer: don't start video or audio until the movie file's first frame is fully loaded onto the Render Texture. Prevents the brief black flash or lag spike at the moment the object turns on. |
@@ -155,6 +157,14 @@ public class TrainingEventManager : MonoBehaviour
 
 Attach directly to a 3D hazard zone or doorway to fire a cutscene or alert when stepped in.
 
+**Required setup:**
+1. Add a 3D Collider to the trigger zone.
+2. Enable **Is Trigger**.
+3. For ordinary Collider-based interactions, at least one participating object needs a Rigidbody (kinematic is fine).
+4. The entering Collider's GameObject must have the `Player` tag for this particular script.
+5. Assign the desired action to `On Player Enter Zone` in the Inspector.
+6. Verify the Physics Layer Collision Matrix allows the interaction.
+
 ```csharp
 using UnityEngine;
 using UnityEngine.Events;
@@ -186,7 +196,7 @@ public class ProximityTrigger : MonoBehaviour
 **Root cause:** Maya works in **centimeters**, Unity in **meters**. Anything from Shian arrives with a unit mismatch. The direction of the error depends on the file format, not on who made it:
 
 | Format | Arrives | Corrected with Scale Factor |
-|---|---|---|
+| --- | --- | --- |
 | `.obj` | **Huge** | `0.01` — forklift, observed 5/11 |
 | `.fbx` | **Tiny** | `100` — hand cart |
 
@@ -236,15 +246,24 @@ Especially after deleting lights.
 
 ### Swapping a placeholder FBX
 
-Replacing an FBX **in Windows Explorer** (same filename) preserves the Unity `.meta` GUID — so Interactable components, colliders, and scene references survive the swap without re-wiring. This is the one sanctioned exception to the Golden Rule in §8.
+⚠️ **Same filename + existing `.meta` preserves the asset GUID.** References to individual meshes, clips, bones, materials, and child objects can still break if the replacement FBX has a different internal structure. Commit before swapping, then verify every affected prefab and scene.
 
 **What the swap carries vs. what it doesn't:**
 
 | Carries over | Does not carry over |
-|---|---|
+| --- | --- |
 | GUID, and every scene reference pointing at it | Per-instance runtime wiring (§4) |
 | Interactable components and colliders already on instances | The Animator state / Timeline track / interact-script that *triggers* a clip |
 | The animation clips themselves — the visual capability | Which instances are actually functional |
+
+A checklist:
+- [ ] Original .meta file preserved
+- [ ] Materials still assigned
+- [ ] MeshColliders still reference the correct meshes
+- [ ] Animator and Avatar assignments intact
+- [ ] Animation clips still present
+- [ ] Timeline bindings still resolve
+- [ ] Interactions tested in Play Mode
 
 ---
 
@@ -258,7 +277,16 @@ Replacing an FBX **in Windows Explorer** (same filename) preserves the Unity `.m
 
 ## 8. Git Harmony (Unity-specific)
 
-Full Git command reference lives in `Git Quick Reference.md`. These are the Unity-side items only.
+Full Git command reference lives in `Git Quick Reference.md`. These are the Unity-side items only. Here is an explicit list of what belongs in a Unity repository:
+
+| Track | Normally ignore |
+| --- | --- |
+| `Assets/` and `.meta` files | `Library/` |
+| `Packages/manifest.json` | `Temp/` |
+| `Packages/packages-lock.json` | `Logs/` |
+| Embedded packages | `Obj/` |
+| `ProjectSettings/` | `UserSettings/` |
+| `.gitignore` and `.gitattributes` | Generated IDE files and build output |
 
 Before `git add -A` or `git add --all`:
 
@@ -267,7 +295,7 @@ Before `git add -A` or `git add --all`:
 - [ ] `Project Settings --> Editor --> Version Control` = **Visible Meta Files**.
 - [ ] `Project Settings --> Editor --> Asset Serialization` = **Force Text**.
 
-**Note:** Be careful with GitHub Large File Storage on your *personal* account. It is very limited: 10 GiB of storage total, plus 10 GiB of download bandwidth per month. Going over either can get expensive quickly. More detail can be found in the Git LFS quota/billing note, which lives in `Git Quick Reference.md` §7.
+**Note:** Be careful with GitHub Large File Storage on your *personal* account. It is very limited: 10 GiB of storage total, plus 10 GiB of download bandwidth per month. Going over either can get expensive quickly. More detail can be found in the Git LFS quota/billing note, which lives in `Git Quick Reference.md` §10c.
 
 > **The Golden Rule of Unity Git:** never delete, move, or rename a file outside the Unity Project window.
 >
@@ -319,7 +347,7 @@ Render to a **RenderTexture** rather than Camera Far Plane — it's the mode tha
 Two *different* settings that get conflated (Player Settings → Publishing Settings):
 
 | Setting | What it controls |
-|---|---|
+| --- | --- |
 | **Compression Format** (Gzip / Brotli) | *How* the build files are compressed |
 | **Decompression Fallback** | *Who* decompresses them — embedded JS, or the browser |
 
@@ -333,7 +361,7 @@ You can reduce startup time if you configure your web server to add
 **Two-stage approach:**
 
 | Stage | Compression | Decompression Fallback | Server headers |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | First upload / local testing | **Gzip** | **✓ On** | none needed |
 | Once the host can set headers | **Brotli** | **✗ Off** | `Content-Encoding: br` required |
 
@@ -394,7 +422,7 @@ Search for **"Build Report"**. It gives uncompressed totals by category plus eve
 Real numbers from `01_OilSpill`, one scenario:
 
 | | Before | After |
-|---|---|---|
+| --- | --- | --- |
 | Total user assets | 323.3 MB | 163.9 MB |
 | Meshes | 197.9 MB | 38.0 MB |
 | On-disk build | 226 MB | 192 MB |
@@ -436,3 +464,14 @@ Real numbers from `01_OilSpill`, one scenario:
 - A Web Object needs `index.html` at the **root** of the folder, with all supporting files alongside. Storyline imports the whole folder.
 - **Web Objects cannot be previewed inside Storyline.** You must publish and upload to a server to see them.
 - Default Canvas is 960×600. Fine for pipeline testing, small for a 1920×1080-designed UI — size it deliberately against the Web Object frame.
+
+### Browser Troubleshooting
+
+| Symptom | Check first |
+| --- | --- |
+| Black video | Browser Network tab, MP4 request, filename case |
+| Silent video | Browser autoplay restrictions, user gesture |
+| Build works locally but fails on server | Compression headers and MIME types |
+| Old behavior after uploading a new build | Browser cache and cached build files |
+| Works standalone but fails in Storyline | Browser console, iframe permissions, embedding paths |
+| Endless loading | Failed `.wasm`, `.data`, or framework requests |

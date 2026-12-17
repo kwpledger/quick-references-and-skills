@@ -2,9 +2,9 @@
  
 **Authored by:** Kevin Pledger
  
-**Verified (and occasionally updated) by:** Claude
+**Verified (and occasionally updated) by:** Claude and ChatGPT/Codex
  
-**Last updated:** October 28, 2026
+**Last updated:** December 16, 2026
  
 **Status:** Starter draft, written before first real use. Nothing here is field-tested yet — §13 fills in as it gets earned.
  
@@ -101,8 +101,8 @@ Grid, rotation, and scale snap toggles and increments are the small icons along 
  
 | Key | Does |
 |---|---|
-| `Ctrl` + `S` | Save the **current level** |
-| `Ctrl` + `Shift` + `S` | **Save all** — every modified asset |
+| `Ctrl` + `S` | Save the **current level or active asset**, depending on editor context |
+| `Ctrl` + `Shift` + `S` | **Save all** — every modified asset — in the main editor |
 | `Ctrl` + `P` | Quick-open any asset by name |
 | `Ctrl` + `B` | Show the selected actor's asset in the Content Browser |
  
@@ -197,9 +197,14 @@ Name a simple hull mesh after its parent with a prefix, export them together, an
  
 ```text
 MyProject/
+├─ .gitattributes       ← track if using Git LFS or other repository-specific
+│                         file handling
+├─ Build/               ← review and track required project resources, icons, and
+│                         packaging configuration
 ├─ MyProject.uproject   ← double-click to open; holds the engine version
 ├─ Config/              ← track
-├─ Content/             ← track (all assets: .uasset, .umap)
+├─ Content/             ← track (all assets: .uasset, .umap); see `Basic Content
+│                         Folder Structure for a New Unreal Project.txt`
 ├─ Source/              ← track (only exists in C++ projects)
 ├─ Plugins/             ← track if you add project plugins
 ├─ Binaries/            ← IGNORE — rebuilt
@@ -210,7 +215,8 @@ MyProject/
  
 Use GitHub's official **UnrealEngine.gitignore** template as a starting point.
  
-- **`.uasset` and `.umap` are binary.** Track them all with Git LFS. Binary files cannot merge, so two people editing the same asset is a conflict with no good resolution — coordinate, or use LFS file locking.
+- **`.uasset` and `.umap` are files are binary and generally unsuitable for ordinary text merging.** Git LFS is a common choice for both. Before establishing an LFS policy, check the repository host's storage, bandwidth, and file-size limits. Commit .gitattributes before the first large asset commit. Binary files cannot merge, so two people editing the same asset is a conflict with no good resolution — coordinate, or use LFS file locking.
+- One File Per Actor reduces conflicts without eliminating them. Two people can still edit the same actor.
 - Large levels: **World Partition** with **One File Per Actor** stores each placed actor as its own file, so two people can work in the same level without colliding.
 - Epic's own preferred version control is Perforce; Git + LFS is workable for a small team. Same GitHub LFS quota warnings as the Git reference §8 apply — Unreal projects get big fast.
 > **The Golden Rule of Unreal Git — same rule, different reason:** never move or rename assets in File Explorer. Unreal references assets **by path** (Unity uses GUIDs in `.meta` files). Always move and rename in the **Content Browser**.
@@ -266,7 +272,13 @@ Options, in rough order of fit for training:
 | **5.7** (Nov 2025) | **Substrate** materials are production-ready and **on by default** — older tutorials show the legacy material layout, so expect panel differences. PCG is production-ready. Ships an experimental in-editor **AI Assistant** |
 | **5.8** (June 2026) | **Current version — 5.8.4.** Last planned major UE5 release. Adds an **Unreal MCP server plugin** (relevant to the existing Blender/Unity MCP workflows). **MegaLights** is production-ready |
 | **UE6** | Early access expected around 2027 |
- 
+
+> **Last verified with:** Unreal Engine 5.8.4
+> 
+> **Project engine version:** Check the `.uproject` file.
+> 
+> **Before upgrading:** Commit, push, and open a copy.
+
 **Keep home and work on the same hotfix.** A project saved in a newer engine version won't open in an older one. Patch releases within 5.8 are generally compatible, but matching versions removes the question.
  
 **Opening a project in a newer engine version** prompts you to convert it. Choose **Open a Copy** — conversion is one-way. Never convert mid-project without a Git commit first.

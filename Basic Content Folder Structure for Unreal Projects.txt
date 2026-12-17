@@ -1,16 +1,18 @@
 Basic Content Folder Structure for a New Unreal Project
 
 Authored by: Kevin Pledger
-Verified (and occasionally updated) by: Claude
-Last updated: October 28, 2026
+Verified (and occasionally updated) by: Claude and ChatGPT/Codex
+Last updated: December 16, 2026
 
 Instructions: Set up this folder structure in any new Unreal Project. These will be populated as you build your project, putting assets into reliable locations.
 
 Notes:
-- Unreal's equivalent of Assets is Content. Folders created in File Explorer are fine while they are EMPTY. Once assets are in them, move and rename only in the Content Browser (see Unreal Quick Reference §9).
+- Unreal's equivalent of Assets is Content. Folders created in File Explorer are fine while they are EMPTY. Once assets are in them, move and rename only in the Content Browser (see Unreal Engine Quick Reference §9).
 - Git does not track empty folders. Unity's folder .meta files hide this; Unreal has no .meta files, so an empty folder disappears on clone. Put an empty .gitkeep file in each one. The Content Browser ignores it.
 - Fab packs install their own top-level folders directly under Content. Leave them where Fab puts them. That is the reason everything of yours lives under _Project.
 - Movies is a magic folder, like StreamingAssets in Unity: media files there get packaged with the build. It must sit at the Content root.
+- .gitkeep is an ordinary placeholder filename with no special Git behavior.
+- Developers/ content should have no production dependencies before excluding it from packaged builds.
 
 ---
 
@@ -23,14 +25,20 @@ D:\UE\<ProjectName>\Content
 │    ├─── Audio
 │    │    ├─── Music
 │    │    ├─── SFX
+│    │    ├─── SoundCues
 │    │    └─── Voiceover
 │    ├─── Blueprints
 │    │    ├─── Characters
+│    │    ├─── Components
 │    │    ├─── Core
 │    │    ├─── Cutscenes
 │    │    ├─── Environment
 │    │    ├─── Interaction
+│    │    ├─── Interfaces
+│    │    ├─── Libraries
 │    │    └─── Player
+│    ├─── Cinematics
+│    │    └─── Cameras
 │    ├─── Data
 │    ├─── Input
 │    ├─── Maps
@@ -43,6 +51,7 @@ D:\UE\<ProjectName>\Content
 │    │    ├─── Cutscenes
 │    │    ├─── Equipment
 │    │    └─── Props
+│    ├─── Physics
 │    ├─── Sequences
 │    ├─── Textures
 │    ├─── UI
