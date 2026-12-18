@@ -4,7 +4,7 @@
  
 **Verified (and occasionally updated) by:** Claude and ChatGPT/Codex
  
-**Last updated:** December 16, 2026
+**Last updated:** December 18, 2026
  
 **Status:** Starter draft, written before first real use. Nothing here is field-tested yet — §13 fills in as it gets earned.
  
@@ -204,7 +204,7 @@ MyProject/
 ├─ MyProject.uproject   ← double-click to open; holds the engine version
 ├─ Config/              ← track
 ├─ Content/             ← track (all assets: .uasset, .umap); see `Basic Content
-│                         Folder Structure for Unreal Projects.txt`
+│                         Folder Structure for Unreal Engine Projects.txt`
 ├─ Source/              ← track (only exists in C++ projects)
 ├─ Plugins/             ← track if you add project plugins
 ├─ Binaries/            ← ignore generated project binaries. Keep required binaries for plugins that ship without source
@@ -218,7 +218,7 @@ Use GitHub's official **UnrealEngine.gitignore** template as a starting point.
 - **`.uasset` and `.umap` are binary and generally unsuitable for ordinary text merging.** Git LFS is a common choice for both. Before establishing an LFS policy, check the repository host's storage, bandwidth, and file-size limits. Commit .gitattributes before the first large asset commit. Binary files cannot merge, so two people editing the same asset is a conflict with no good resolution — coordinate, or use LFS file locking.
 - One File Per Actor reduces conflicts without eliminating them. Two people can still edit the same actor.
 - Large levels: **World Partition** with **One File Per Actor** stores each placed actor as its own file, reducing conflicts when people edit different actors.
-- Epic's own preferred version control is Perforce; Git + LFS is workable for a small team. Same GitHub LFS quota warnings as the Git reference §10c apply — Unreal projects get big fast.
+- Epic's own preferred version control is Perforce; Git + LFS is workable for a small team. Same GitHub LFS quota warnings as the Git reference §10c apply — Unreal Engine projects get big fast.
 > **The Golden Rule of Unreal Git — same rule, different reason:** never move or rename assets in File Explorer. Unreal references assets **by path** (Unity uses GUIDs in `.meta` files). Always move and rename in the **Content Browser**.
 >
 > Moving inside Unreal leaves **Redirectors** behind at the old paths. Clean them up before committing: right-click the folder --> **Fix Up Redirectors**.
