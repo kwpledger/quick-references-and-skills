@@ -1,0 +1,9 @@
+interface:
+  display_name: "Infographic Builder"
+  short_description: "Turn text into a kwp-branded 1080×1350 infographic (JPG)"
+  icon_small: "./assets/icon.svg"
+  icon_large: "./assets/icon.svg"
+  brand_color: "#0D5C58"
+  default_prompt: "Use $infographic-builder to turn the text I provide into a 1080×1350 infographic. Show me the copy with a word count first and wait for my approval."
+policy:
+  allow_implicit_invocation: true

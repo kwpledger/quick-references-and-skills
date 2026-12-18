@@ -56,13 +56,16 @@ Return the report in this format:
 
 ```
 ## Fact-check report
+
 Checked N claims: X confirmed, Y need changes, Z unverifiable.
 
 1. "exact claim text" — CONFIRMED
    Source: [name + link], as of [date]
+   
 2. "exact claim text" — FALSE
    Source says: [what it actually says]
    Suggested fix: [replacement wording]
+   
 ...
 ```
 
@@ -82,4 +85,6 @@ Then offer to apply the fixes and return a corrected draft. When applying fixes,
 
 Draft sentence: "Since ChatGPT launched in 2023, OpenAI has grown to over 100 million weekly users, making it the fastest-growing app in history."
 
-Extraction finds three claims: launch year, user count, superlative. Typical result: launch year FALSE (November 2022), user count NEEDS UPDATE (figure and as-of date from a current source), "fastest-growing app in history" IMPRECISE (widely reported for a period, later surpassed; suggest "one of the fastest-growing consumer apps ever" or tie it to the specific record with dates). One sentence, three verdicts, which is exactly why extraction must happen claim by claim rather than sentence by sentence.
+Extraction finds three claims: launch year, user count, superlative.
+
+Typical result: launch year FALSE (November 2022), user count NEEDS UPDATE (figure and as-of date from a current source), "fastest-growing app in history" IMPRECISE (widely reported for a period, later surpassed; suggest "one of the fastest-growing consumer apps ever" or tie it to the specific record with dates). One sentence, three verdicts, which is exactly why extraction must happen claim by claim rather than sentence by sentence.

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<!--
+  kwp infographic skeleton — Layout A (stack), 1080x1350. Source: references/infographic-design-system.md §8.3.
+
+  HOW TO USE
+  1. Copy this file, replace the copy (eyebrow, headline, subhead, modules, footer tag). Keep every class name.
+  2. Set data-register (light | dark) and data-ring (teal | olive | copper | rose | plum | violet | slate | ocean)
+     on the html element below.
+     scripts/render.py reads those two attributes and stages the matching signature mark. Do not edit the :root
+     colour blocks, and never mix registers: one canvas is one register, and a series stays in one.
+  3. Modules: one <article class="module sN"> each, N = 1..n IN ORDER, no gaps, no repeats. 4 to 8 modules.
+       --n on .body must equal the module count.
+       class "horiz" (default) = chip + title on the left, bullets on the right. Required from 5 modules up.
+       class "stacked" = chip, title, bullets top to bottom. Only fits 4 modules, and only with a 1-line headline.
+     Every module carries the SAME number of bullets. Titles are grammatically parallel.
+  4. Headline: 57px (--step-4) for 7-10 words, 72px (--step-5) for 6 or fewer. Two lines max.
+  5. Render:  python scripts/render.py <your.html> --name <slug>   (it runs the preflight and exports the JPG)
+  Fonts and the mark are staged next to your HTML by render.py, so the relative URLs below are correct as written.
+  No italics, no icons, no emoji, no gradients, no shadows. Handwriting (.hand) for arrows/annotations only. The mark is a supplied file, never redrawn.
+-->
+<html lang="en" data-register="light" data-ring="teal">
+<head>
+<meta charset="utf-8">
+<title>Infographic — 1080×1350</title>
+<style>
+  @font-face { font-family:'Lora'; src:url('fonts/lora-latin.woff2') format('woff2');
+               font-weight:400 700; font-style:normal; }
+  @font-face { font-family:'Hanken Grotesk'; src:url('fonts/hanken-grotesk-latin.woff2') format('woff2');
+               font-weight:100 900; font-style:normal; }
+  /* IBM Plex Mono: receipt panels, filenames, figures. Static, Regular 400 ONLY: no bold, no italic. */
+  @font-face { font-family:'IBM Plex Mono'; src:url('fonts/ibm-plex-mono-latin.woff2') format('woff2');
+               font-weight:400; font-style:normal; }
+  /* kwp Handwriting: arrows and short annotations ONLY (references/handwriting-font.md). Static 400 and 700. */
+  @font-face { font-family:'kwp Handwriting'; src:url('fonts/kwp-handwriting-regular.woff2') format('woff2');
+               font-weight:400; font-style:normal; }
+  @font-face { font-family:'kwp Handwriting'; src:url('fonts/kwp-handwriting-bold.woff2') format('woff2');
+               font-weight:700; font-style:normal; }
+
+  /* ---- Shared, register-independent ---- */
+  :root{
+    --font-display:'Lora',Georgia,'Iowan Old Style',Palatino,serif;
+    --font-body:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --font-hand:'kwp Handwriting','Segoe Print','Bradley Hand',cursive;
+    --font-mono:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+    --step--1:19px; --step-0:23px; --step-1:28px;
+    --step-2:36px;  --step-3:45px; --step-4:57px; --step-5:72px;
+
+    --space-2xs:10px; --space-xs:15px; --space-s:20px;
+    --space-m:30px;   --space-l:50px; --space-xl:80px;
+
+    --radius-card:14px; --radius-chip:8px;
+  }
+
+  /* ---- LIGHT REGISTER (§4.2, §4.3). Default. ---- */
+  :root, :root[data-register="light"]{
+    --surface:#fbfaf8; --surface-card:#ffffff;
+    --fg:#1a1917; --fg-muted:#5c5a57;
+    --accent:#0d5c58; --border:#e3e0da;
+
+    --data-1-surface:#fbd3cf; --data-1-fg:#5f3531; --data-1-border:#eaaba5;
+    --data-2-surface:#f6d8c0; --data-2-fg:#5a3a1e; --data-2-border:#e2b38d;
+    --data-3-surface:#e2e0be; --data-3-fg:#474419; --data-3-border:#c4c188;
+    --data-4-surface:#c9e7ce; --data-4-fg:#284c30; --data-4-border:#9ccca4;
+    --data-5-surface:#bde6f2; --data-5-fg:#0d4a57; --data-5-border:#84cadd;
+    --data-6-surface:#d4ddfd; --data-6-fg:#384063; --data-6-border:#aebbef;
+    --data-7-surface:#e7d6f5; --data-7-fg:#4c395b; --data-7-border:#cdb1e2;
+    --data-8-surface:#f6d2e5; --data-8-fg:#5a344a; --data-8-border:#e2abc9;
+
+    /* Status: outcomes only (do/don't, before/after). Never module identity. */
+    --danger-surface:#fccac3;  --danger-fg:#63322d;  --danger-border:#e29c94;
+    --warning-surface:#eed3ae; --warning-fg:#583c0d; --warning-border:#d1aa73;
+    --success-surface:#bde3c4; --success-fg:#224d2d; --success-border:#8ac195;
+  }
+
+  /* ---- DARK REGISTER (§4.2, §4.3). Selected only by data-register="dark". ---- */
+  :root[data-register="dark"]{
+    --surface:#0a1420; --surface-card:#10202f;
+    --fg:#e6ecf2; --fg-muted:#9aabbb;
+    --accent:#5fbdb4; --border:#1e3245;
+
+    --data-1-surface:#4a2825; --data-1-fg:#f8c6c1; --data-1-border:#784541;
+    --data-2-surface:#462c16; --data-2-fg:#f2ccaf; --data-2-border:#724b2b;
+    --data-3-surface:#373412; --data-3-fg:#d9d7ab; --data-3-border:#5b5726;
+    --data-4-surface:#1e3a24; --data-4-fg:#bae0c0; --data-4-border:#376040;
+    --data-5-surface:#083944; --data-5-fg:#a9deed; --data-5-border:#1a5f6e;
+    --data-6-surface:#2b314d; --data-6-fg:#c8d2fb; --data-6-border:#49527c;
+    --data-7-surface:#3b2b47; --data-7-fg:#e0caf1; --data-7-border:#614a72;
+    --data-8-surface:#462839; --data-8-fg:#f1c6dd; --data-8-border:#71455e;
+
+    --danger-surface:#572d29;  --danger-fg:#fbc1b9;  --danger-border:#8c5049;
+    --warning-surface:#4d3510; --warning-fg:#eccba0; --warning-border:#7e5c28;
+    --success-surface:#204329; --success-fg:#b2deba; --success-border:#3e704a;
+  }
+
+  *{box-sizing:border-box; margin:0;}
+  body{margin:0; background:#555;}          /* viewing backdrop only, not part of the graphic */
+  @media print{ body{background:#fff;} }
+
+  .canvas{
+    width:1080px; height:1350px;
+    padding:var(--space-l);
+    background:var(--surface); color:var(--fg);
+    font-family:var(--font-body); font-size:var(--step-0);
+    display:flex; flex-direction:column;
+    overflow:hidden;                         /* hides overflow; render.py measures it, so check the report */
+  }
+
+  /* ---- Header §5.1 ---- */
+  .eyebrow{font-size:var(--step--1); font-weight:600; letter-spacing:.10em; line-height:1.2;
+           text-transform:uppercase; color:var(--accent);}
+  h1{font-family:var(--font-display); font-weight:600;
+     font-size:var(--step-4); line-height:1.05; margin-top:var(--space-2xs);}   /* --step-5 for <=6 words */
+  h1 em{font-style:normal; color:var(--accent);}      /* emphasis is colour on a word or short phrase, never italic */
+  .subhead{font-size:var(--step-1); line-height:1.35; color:var(--fg-muted); margin-top:var(--space-xs);}
+  hr{border:0; border-top:1px solid var(--border); margin:var(--space-m) 0;}
+
+  /* ---- Body: the modules §5.2 ---- */
+  .body{flex:1; display:grid; gap:var(--space-s); grid-template-rows:repeat(var(--n,4),1fr);}
+
+  .module{background:var(--surface-card); border:2px solid var(--edge);
+          border-radius:var(--radius-card); align-content:center;}
+  .chip{display:inline-block; background:var(--tint); color:var(--ink);
+        border:1px solid var(--edge); border-radius:var(--radius-chip);
+        padding:6px 14px; font-size:var(--step--1); font-weight:600;
+        letter-spacing:.10em; text-transform:uppercase; line-height:1;}
+  .module h2{font-family:var(--font-display); font-weight:600;
+             font-size:var(--step-2); line-height:1.15; color:var(--ink); margin-top:var(--space-2xs);}
+  .module ul{list-style:none;}
+  .module li{line-height:1.40; padding-left:20px; position:relative;}
+  .module li::before{content:''; position:absolute; left:0; top:.55em;
+                     width:6px; height:6px; border-radius:50%; background:var(--edge);}
+
+  .horiz .module{display:grid; grid-template-columns:300px 1fr; column-gap:var(--space-s);
+                 align-items:center; padding:0 var(--space-s);}
+  .stacked .module{display:block; padding:var(--space-s);}
+  .stacked .module ul{margin-top:var(--space-2xs);}
+
+  /* One categorical slot per module, taken in order §4.3 */
+  .s1{--tint:var(--data-1-surface); --ink:var(--data-1-fg); --edge:var(--data-1-border);}
+  .s2{--tint:var(--data-2-surface); --ink:var(--data-2-fg); --edge:var(--data-2-border);}
+  .s3{--tint:var(--data-3-surface); --ink:var(--data-3-fg); --edge:var(--data-3-border);}
+  .s4{--tint:var(--data-4-surface); --ink:var(--data-4-fg); --edge:var(--data-4-border);}
+  .s5{--tint:var(--data-5-surface); --ink:var(--data-5-fg); --edge:var(--data-5-border);}
+  .s6{--tint:var(--data-6-surface); --ink:var(--data-6-fg); --edge:var(--data-6-border);}
+  .s7{--tint:var(--data-7-surface); --ink:var(--data-7-fg); --edge:var(--data-7-border);}
+  .s8{--tint:var(--data-8-surface); --ink:var(--data-8-fg); --edge:var(--data-8-border);}
+
+  /* Hand-drawn arrows and one-line annotations. Decorative: put aria-hidden="true" on the element, because the
+     label carries the claim. Weight 400 or 700 only. Set glyph arrows well larger than the text beside them (>= 2x),
+     or draw the arrow as an SVG path. Colour: --fg or --fg-muted. Never in headings, chips, bullets or the footer.
+       <span class="hand" aria-hidden="true">this &rarr;</span>  */
+  .hand{font-family:var(--font-hand); font-weight:400; font-size:var(--step-2); line-height:1; color:var(--fg-muted);}
+
+  /* ---- Footer §5.8 + infographic-footer-tags.md ---- */
+  footer{border-top:1px solid var(--border); margin-top:var(--space-m); padding-top:var(--space-s);
+         display:flex; justify-content:space-between; align-items:center; font-size:var(--step--1);}
+  footer .mark{height:110px; width:auto; display:block;}      /* supplied file, placed as-is */
+  footer .who{color:var(--fg-muted); font-size:var(--step--1); font-weight:600; letter-spacing:.10em;
+              text-transform:uppercase; text-align:right; line-height:1.3;}
+  footer .who .surface{display:block;}                         /* named-surface tags only */
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="eyebrow">Why graphics get scrolled</div>
+  <h1>Four moves that make a graphic <em>worth stopping for</em></h1>
+  <div class="subhead">Four habits you can check in under 5 minutes.</div>
+  <hr>
+
+  <div class="body horiz" style="--n:4">
+    <article class="module s1">
+      <div class="lede"><span class="chip">Move 1</span><h2>State the payoff</h2></div>
+      <ul>
+        <li>The headline names the benefit, not the topic.</li>
+        <li>One claim, writable in one sentence.</li>
+        <li>Two sentences means two graphics.</li>
+      </ul>
+    </article>
+    <article class="module s2">
+      <div class="lede"><span class="chip">Move 2</span><h2>Count the spine</h2></div>
+      <ul>
+        <li>Put the number in the headline.</li>
+        <li>Four to eight modules, never nine.</li>
+        <li>The count sets the reader's effort.</li>
+      </ul>
+    </article>
+    <article class="module s3">
+      <div class="lede"><span class="chip">Move 3</span><h2>Label every row</h2></div>
+      <ul>
+        <li>Chip and title say what each one is.</li>
+        <li>Color reinforces; it never carries meaning alone.</li>
+        <li>Test it in grayscale.</li>
+      </ul>
+    </article>
+    <article class="module s4">
+      <div class="lede"><span class="chip">Move 4</span><h2>Show a receipt</h2></div>
+      <ul>
+        <li>Pair each claim with a real artifact.</li>
+        <li>Real filenames and numbers, never invented.</li>
+        <li>A receipt buys the credibility.</li>
+      </ul>
+    </article>
+  </div>
+
+  <footer>
+    <img class="mark" src="logo.svg" alt="kwpledger">
+    <span class="who">AI implementation in regulated environments</span>
+  </footer>
+</div>
+</body>
+</html>
