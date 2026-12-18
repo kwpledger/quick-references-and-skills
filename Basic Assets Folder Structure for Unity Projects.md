@@ -4,7 +4,7 @@
 
 **Verified (and occasionally updated) by:** Claude and ChatGPT/Codex
 
-**Last updated:** December 17, 2026
+**Last updated:** December 18, 2026
 
 **Instructions:** Set up this folder structure in any new Unity Project. These will be populated as you build your project, putting assets into reliable locations.
 
@@ -48,7 +48,7 @@ D:\Unity Projects\<projectName>\Assets
 │    │    ├─── Core
 │    │    ├─── Cutscenes
 │    │    ├─── Editor
-│    │    ├─── Interaction
+│    │    ├─── Interactions
 │    │    ├─── Player
 │    │    └─── UI
 │    ├─── Shaders
