@@ -22,8 +22,8 @@
 
 | Template | Last Updated |
 | --- | --- |
-| [Unity Assets](Basic%20Assets%20Folder%20Structure%20for%20Unity%20Projects.txt) | 2026-12-16 |
-| [Unreal Content](Basic%20Content%20Folder%20Structure%20for%20Unreal%20Projects.txt) | 2026-12-16 |
+| [Unity Assets](Basic%20Assets%20Folder%20Structure%20for%20Unity%20Projects.md) | 2026-12-16 |
+| [Unreal Content](Basic%20Content%20Folder%20Structure%20for%20Unreal%20Projects.md) | 2026-12-16 |
 
 ## Skills
 
