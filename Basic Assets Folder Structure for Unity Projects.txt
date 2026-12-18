@@ -11,7 +11,7 @@ Notes:
 - StreamingAssets: reserve for files that need to be copied into the build in their original form.
 - Editor: special folder name for editor-only scripts.
 - ThirdParty: leave imported packages in their original locations when their internal dependencies or update process require it.
-- Empty folders: Git doesn't track empty directories. A folder's .meta file alone is not a reliable substitute for preserving the directory on another computer. (Git tends to delete folders that empty, such the many times it has deleted .addedbykevin/ folders. Include a DO-NOT-DELETE-ME.txt file for folders that might empty but which need to be kept.)
+- Empty folders: Git tracks files. When the last tracked file disappears, the folder may disappear on checkout too (remember .addedbykevin/). To keep a folder, commit DO-NOT-DELETE-ME.txt inside it. Under Assets, commit the folder and placeholder .meta files Unity generates. A folder .meta alone cannot recreate the directory on checkout.
 
 ---
 
@@ -28,7 +28,7 @@ D:\Unity Projects\<projectName>\Assets
 │    ├─── Input
 │    ├─── Materials
 │    │    ├─── Equipment
-│    │    ├─── Library
+│    │    └─── Library
 │    ├─── Models
 │    │    ├─── Architecture
 │    │    ├─── Characters

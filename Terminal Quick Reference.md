@@ -38,7 +38,7 @@ How to tell which one you are in: The icon color only helps at launch; if you're
 | --- | --- | --- | --- |
 | Tree, folders only | `tree` | `Get-ChildItem -Recurse -Directory` | — |
 | Tree, folders + files | `tree /F /A` | `Get-ChildItem -Recurse` | — |
-| Flat recursive listing | `dir /S` | `Get-ChildItem -Recurse \| Select-Object FullName` | `ls -R` or `find .` |
+| Flat recursive listing | `dir /S /B` | `Get-ChildItem -Recurse \| Select-Object FullName` | `find .` |
 | Just this folder | `dir` | `ls` | `ls` |
 
 Flag meanings: `/F` = show **F**iles · `/A` = **A**SCII characters (for `tree`) and **A**ttributes (for `dir`) · `/S` = include **S**ubdirectories
@@ -63,11 +63,11 @@ The flags on `tree` and `dir` can be confusing.
 | Command | Valid flags | Trap |
 | --- | --- | --- |
 | `tree` | `/F` `/A` | Case and order don't matter — `/F /A` == `/a /f` |
-| `dir` | `/S` `/A` `/B` `/O` | **No `/F`** — that's a `tree` flag |
+| `dir` in CMD | `/S` `/A` `/B` `/O` | **No `/F`** — that's a `tree` flag |
 
 **When PowerShell rejects a CMD command** (symptom: *"Too many parameters"* or other weirdness), pick one:
 
-1. Tunnel through CMD — `cmd /c "tree /F /A"`
+1. Tunnel through CMD — `cmd /c "dir /S /B"`
 2. Call the `.com` binary directly — `tree.com /F /A`
 3. Use the PowerShell native equivalent — `Get-ChildItem -Recurse`
 
@@ -131,9 +131,12 @@ Add to `$PROFILE` to clear all three at once:
 function Clear-FullHistory {
     Clear-History
     [Microsoft.PowerShell.PSConsoleReadLine]::ClearHistory()
-    Clear-Content (Get-PSReadLineOption).HistorySavePath -ErrorAction SilentlyContinue
+    $historyFile = (Get-PSReadLineOption).HistorySavePath
+    if (Test-Path -LiteralPath $historyFile) {
+        Clear-Content -LiteralPath $historyFile -ErrorAction Stop
+    }
 }
-Set-Alias -Name clh -Value Clear-FullHistory
+
 ```
 Then just run `clh`. Order matters: the in-memory buffer is cleared before the
 file, or PSReadLine can write its entries straight back.
@@ -168,11 +171,11 @@ file, or PSReadLine can write its entries straight back.
 | Goal | CMD | PowerShell | Linux |
 | --- | --- | --- | --- |
 | Show current folder | `cd` (no arguments) | `pwd` or `Get-Location` | `pwd` |
-| Change folder | `cd "path\to\folder"` | same | same |
+| Change folder | `cd "path\to\folder"` | same | `cd "path/to/folder"` |
 
 ### Skip the `cd` entirely
 
-In Windows File Explorer: right-click empty space inside the folder --> **Open in Terminal**. PowerShell opens already in that folder. Hold Ctrl and Shift while clicking **Open in Terminal** to open PowerShell in administrator mode.
+In Windows File Explorer, right-click empty space inside the folder --> **Open in Terminal**. Check the default shell and run `pwd` in PowerShell or Bash, or `cd` in CMD, to confirm the folder.
 
 ### Passing a value from CMD to PowerShell (hybrid `.bat` files)
 
@@ -211,12 +214,15 @@ Same variable, different syntax per shell: `%SELF%` in CMD · `$env:SELF` in Pow
 
 ---
 
-## 8. `clh`: The Best Darn PowerShell Function Ever (Clearing History)
+## 8. `Clear-FullHistory`: The Best Darn PowerShell Function Ever (Clearing History)
 
 **1. Open Profile in Notepad:** Execute the following command to open (or create) your profile file in Notepad.
 
 ```powershell
-if (-not (Test-Path \(PROFILE)) { New-Item -Path\)PROFILE -Type File -Force }; notepad $PROFILE
+if (-not (Test-Path -LiteralPath $PROFILE)) {
+    New-Item -Path $PROFILE -ItemType File -Force | Out-Null
+}
+notepad.exe $PROFILE
 ```
 
 **2. Paste Function Code:** Copy and paste the function block directly into the file.
@@ -225,9 +231,12 @@ if (-not (Test-Path \(PROFILE)) { New-Item -Path\)PROFILE -Type File -Force }; n
 function Clear-FullHistory {
     Clear-History
     [Microsoft.PowerShell.PSConsoleReadLine]::ClearHistory()
-    Clear-Content (Get-PSReadLineOption).HistorySavePath -ErrorAction SilentlyContinue
+    $historyFile = (Get-PSReadLineOption).HistorySavePath
+    if (Test-Path -LiteralPath $historyFile) {
+        Clear-Content -LiteralPath $historyFile -ErrorAction Stop
+    }
 }
-Set-Alias -Name clh -Value Clear-FullHistory
+
 ```
 
 **3. Save and Reload:** Save the file in Notepad, close it, and apply the changes in your active terminal.
@@ -236,7 +245,9 @@ Set-Alias -Name clh -Value Clear-FullHistory
 . $PROFILE
 ```
 
-**4. Verification:** Type `clh` in your terminal and press Enter. Press the Up arrow. The buffer will be completely clear.
+**4. Verify the function is loaded** with `Get-Command Clear-FullHistory`. PowerShell already uses `clh` for `Clear-History`, which only clears session history.
+
+**Only when you want to erase saved commands**, close other PowerShell sessions that share this history file and run `Clear-FullHistory`. This also clears the PSReadLine recall buffer and saved history for this host. It cannot erase transcripts, other logs or terminal scrollback.
 
 ---
 

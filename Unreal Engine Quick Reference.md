@@ -14,7 +14,7 @@ Translating from Unity, navigation, Blueprints, import, Git, and delivery.
  
 **Constants:** Unreal Engine **5.8.4** (home and work) · Blueprint-first (C++ later) · **centimeters, Z-up** · Windows
  
-> **Version note:** 5.8 is the last planned major UE5 release, so 5.8.x hotfixes are the end of the line until UE6. See §12.
+> **Version note** — Check the project version before following a tutorial or upgrading. See §12.
  
 ---
  
@@ -106,7 +106,7 @@ Grid, rotation, and scale snap toggles and increments are the small icons along 
 | `Ctrl` + `P` | Quick-open any asset by name |
 | `Ctrl` + `B` | Show the selected actor's asset in the Content Browser |
  
-> **Unreal saves per asset, not per project.** An asterisk on an asset tab or Content Browser icon means unsaved. `Ctrl` + `S` saves only the level — materials and Blueprints you edited stay unsaved. **Use `Ctrl` + `Shift` + `S` by habit.**
+> **Look for the asterisk** on an asset tab or Content Browser icon. Saving the active level can leave edited materials and Blueprints unsaved. Use `Ctrl` + `Shift` + `S` in the main editor before committing.
  
 ---
  
@@ -144,7 +144,7 @@ Grid, rotation, and scale snap toggles and increments are the small icons along 
  
 **Reading a graph:** white wires are **execution** (the order things happen); colored wires are **data** (red = bool, green = float, blue = object reference, and so on). A node with no white wire into it isn't running.
  
-> **Nothing works? Compile, then save.** An uncompiled Blueprint runs its *previous* version in PIE. It is the Blueprint equivalent of Unity's red Console errors.
+> **Nothing works? Compile, then save.** PIE can compile dirty Blueprints automatically. Compile manually to see errors before testing. It is the Blueprint equivalent of Unity's red Console errors.
  
 ### Starter pattern: walk-into-a-zone trigger
  
@@ -189,7 +189,7 @@ Name a simple hull mesh after its parent with a prefix, export them together, an
  
 ### Blender character quirks (verify with the first real one)
  
-- Unreal may add an **extra root bone** named after the Blender armature object. Naming the armature object exactly `Armature` is the common workaround — the FBX exporter skips adding it as a bone.
+- Unreal may add an **extra root bone** named after the Blender armature object. Naming the armature object exactly `Armature` is the common workaround — the legacy Unreal FBX importer can remove that node. Verify the result with your importer.
 - Skeletal meshes are where scale surprises show up. Import one test character end to end — mesh, skeleton, one animation — before committing to a pipeline.
 ---
  
@@ -204,21 +204,21 @@ MyProject/
 ├─ MyProject.uproject   ← double-click to open; holds the engine version
 ├─ Config/              ← track
 ├─ Content/             ← track (all assets: .uasset, .umap); see `Basic Content
-│                         Folder Structure for a New Unreal Project.txt`
+│                         Folder Structure for Unreal Projects.txt`
 ├─ Source/              ← track (only exists in C++ projects)
 ├─ Plugins/             ← track if you add project plugins
-├─ Binaries/            ← IGNORE — rebuilt
-├─ Intermediate/        ← IGNORE — rebuilt
+├─ Binaries/            ← ignore generated project binaries. Keep required binaries for plugins that ship without source
+├─ Intermediate/        ← ignore generated project binaries. Keep required binaries for plugins that ship without source
 ├─ Saved/               ← IGNORE — logs, autosaves, local settings
 └─ DerivedDataCache/    ← IGNORE — shader/cache data, regenerated
 ```
  
 Use GitHub's official **UnrealEngine.gitignore** template as a starting point.
  
-- **`.uasset` and `.umap` are files are binary and generally unsuitable for ordinary text merging.** Git LFS is a common choice for both. Before establishing an LFS policy, check the repository host's storage, bandwidth, and file-size limits. Commit .gitattributes before the first large asset commit. Binary files cannot merge, so two people editing the same asset is a conflict with no good resolution — coordinate, or use LFS file locking.
+- **`.uasset` and `.umap` are binary and generally unsuitable for ordinary text merging.** Git LFS is a common choice for both. Before establishing an LFS policy, check the repository host's storage, bandwidth, and file-size limits. Commit .gitattributes before the first large asset commit. Binary files cannot merge, so two people editing the same asset is a conflict with no good resolution — coordinate, or use LFS file locking.
 - One File Per Actor reduces conflicts without eliminating them. Two people can still edit the same actor.
-- Large levels: **World Partition** with **One File Per Actor** stores each placed actor as its own file, so two people can work in the same level without colliding.
-- Epic's own preferred version control is Perforce; Git + LFS is workable for a small team. Same GitHub LFS quota warnings as the Git reference §8 apply — Unreal projects get big fast.
+- Large levels: **World Partition** with **One File Per Actor** stores each placed actor as its own file, reducing conflicts when people edit different actors.
+- Epic's own preferred version control is Perforce; Git + LFS is workable for a small team. Same GitHub LFS quota warnings as the Git reference §10c apply — Unreal projects get big fast.
 > **The Golden Rule of Unreal Git — same rule, different reason:** never move or rename assets in File Explorer. Unreal references assets **by path** (Unity uses GUIDs in `.meta` files). Always move and rename in the **Content Browser**.
 >
 > Moving inside Unreal leaves **Redirectors** behind at the old paths. Clean them up before committing: right-click the folder --> **Fix Up Redirectors**.
@@ -270,10 +270,10 @@ Options, in rough order of fit for training:
 | Version | Notes |
 |---|---|
 | **5.7** (Nov 2025) | **Substrate** materials are production-ready and **on by default** — older tutorials show the legacy material layout, so expect panel differences. PCG is production-ready. Ships an experimental in-editor **AI Assistant** |
-| **5.8** (June 2026) | **Current version — 5.8.4.** Last planned major UE5 release. Adds an **Unreal MCP server plugin** (relevant to the existing Blender/Unity MCP workflows). **MegaLights** is production-ready |
-| **UE6** | Early access expected around 2027 |
+| **5.8** (June 2026) | Adds an **Unreal MCP server plugin** (relevant to the existing Blender/Unity MCP workflows). **MegaLights** is production-ready |
 
-> **Last verified with:** Unreal Engine 5.8.4
+
+> **Project version recorded here:** Unreal Engine 5.8.4
 > 
 > **Project engine version:** Check the `.uproject` file.
 > 

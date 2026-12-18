@@ -16,28 +16,30 @@ Git, GitHub, and GitLab — ordered by how often it actually gets used: daily wo
 
 | \# | Command | Does |
 | --- | --- | --- |
-| 1 | `git status` | Confirm you're on the expected branch with a clean working tree |
+| 1 | `git status --show-stash` | Read the branch name first. Is it the one you meant to work on? Check for changed files and local stashes. |
 | 2 | `git pull --rebase` | Get whatever the OTHER machine pushed since your last push here (Do this BEFORE you push.) |
 | 3 | `git status` | Confirm everything is up to date |
 
-**Important: If Step 1 shows unexpected changes, STOP.** Figure out what they are before pulling. Commit them or stash them if you need to keep them.
+**Wrong branch or unexpected changes? STOP before pulling.** The right branch might be a feature branch. A stash count is a reminder to run `git stash list` on this PC. Figure out what they are before pulling. Commit them or stash them if you need to keep them.
 
-> 1. `git pull --rebase` changes and replays your local, unpublished commits on top. Avoid rebasing commits other people have already based their work on.
+> 1. `git pull --rebase` fetches upstream changes and replays your local, unpublished commits on top of them. Avoid rebasing commits other people have already based their work on.
 > 2. Remember the Mnemonic: "Pull when you sit down, push when you get up." The committing-point ritual below covers the "get up" half.
 
 ### 1b. When Committing (and Pushing)
 
 **Notes:**
 1. **Remember the Mnemonic:** "Pull when you sit down, push when you get up." The committing-point rituals below cover the "get up" half.
-2. `git pull --rebase` changes and replays your local, unpublished commits on top. Avoid rebasing commits other people have already based their work on.
+2. `git pull --rebase` fetches upstream changes and replays your local, unpublished commits on top of them. Avoid rebasing commits other people have already based their work on.
+
+**Choose 2a OR 2b** in either table. Run `git diff --staged --stat` before committing to check what you picked up.
 
 #### 1b.1. At Home (Using GitHub)
 
 | \# | Command | Does |
 | --- | --- | --- |
 | 1 | `git status` | See what's changed since last commit |
-| 2a | `git add .` | Stage all changes (new **and** modified files) from the current directory down |
-| 2b | `git add -A` or `git add --all` | Stage all changes (new **and** modified files) in the whole working tree |
+| 2a | `git add .` | Stage all changes (new, modified and deleted files) from the current directory down |
+| 2b | `git add -A` or `git add --all` | Stage all changes (new, modified and deleted files) in the whole working tree |
 | 3 | `git commit -m "Message in past tense"` | Save changes to history |
 | 4 | `git pull --rebase` | Get whatever the OTHER machine pushed since your last push here (Do this BEFORE you push.) |
 | 5 | `git push` | Send commits to GitHub |
@@ -50,8 +52,8 @@ Git, GitHub, and GitLab — ordered by how often it actually gets used: daily wo
 | \# | Command | Does |
 | --- | --- | --- |
 | 1 | `git status` | See what's changed since last commit |
-| 2a | `git add .` | Stage all changes (new **and** modified files) from the current directory down |
-| 2b | `git add -A` or `git add --all` | Stage all changes (new **and** modified files) in the whole working tree |
+| 2a | `git add .` | Stage all changes (new, modified and deleted files) from the current directory down |
+| 2b | `git add -A` or `git add --all` | Stage all changes (new, modified and deleted files) in the whole working tree |
 | 3 | `git commit -m "Message in past tense"` | Save changes to history |
 | 4 | `git push` | Send commits to GitLab |
 | 5 | `git log --oneline [-#]` | Show commit history, one line each [optional: the last # of commits] |
@@ -81,7 +83,7 @@ Create the PR as directed and wait for Workers Builds to go green. Then merge th
 | \# | Command | Does |
 | --- | --- | --- |
 | 3 | `git switch main` | Get off the merged branch |
-| 4 | `git pull` | Fast-forward to include your merge |
+| 4 | `git pull --ff-only` | Fast-forward if possible. If it fails after a squash or rebase merge, keep both branches and inspect the history before cleanup |
 | 5 | `git branch -d <name>` | Delete local branch (refuses if unmerged) |
 
 If **Automatically delete head branches** is ticked in the repo's Settings → General, you're done — it removed the GitHub copy at merge time. If not, one more:
@@ -100,7 +102,7 @@ Also worth setting once: `git config --global fetch.prune true`. A deleted remot
 
 - [ ] Saved all scenes in Unity (`Ctrl` + `S`) — and the project itself
 - [ ] Ran `git status` to see what's actually changing
-- [ ] Commit message describes what was done, in **past tense**. Additional details go in the message body if needed (see §1).
+- [ ] Commit message describes what was done, in **past tense**. Additional details go in the message body if needed (see §2c).
 - [ ] Not committing `Library/`, `Temp/`, or other generated cruft
 
 Unity-specific pre-commit settings live in `Unity Quick Reference.md` §8.
@@ -110,8 +112,8 @@ Unity-specific pre-commit settings live in `Unity Quick Reference.md` §8.
 | Command | Why it's useful to know |
 | --- | --- |
 | `git commit -am "msg"` | Stage and commit modified **tracked** files in one step. It does not include new untracked files |
-| `git commit --amend --no-edit` | Forgot to include a saved Unity scene in your most recent unpublished commit |
-| `git commit --amend` | Fix the most recent unpublished commit message |
+| `git commit --amend --no-edit` | Stage the forgotten scene first. Fold all staged changes into the last unpublished commit and keep its message |
+| `git commit --amend` | Edit the last unpublished message. Any staged changes go into the commit too |
 
 ### 2c. Multi-line Commit Messages
 
@@ -155,14 +157,14 @@ A tag is a permanent label on one commit — "this is v0.1.1." Annotated tags (`
 | --- | --- | --- |
 | 1 | `git pull` | Make sure you're tagging the latest |
 | 2 | `git status` | Check nothing that belongs in this version is uncommitted |
-| 3 | `git add .` → `git commit -m "..."` → `git push` | Commit and push anything that is |
+| 3 | `git add .` → `git commit -m "..."` → `git push` | Commit and push pending changes for this version, if any |
 | 4 | `git log --oneline -5` | Confirm the top commit is the one to tag |
 | 5\* | `git tag -a vX.Y.Z -m "vX.Y.Z: what's in it"` | Create the tag on the current commit |
 | 6 | `git push origin vX.Y.Z` | Send the tag to GitLab/GitHub |
 | 7a | **GitHub:** Releases → Tags | Verify it's there |
 | 7b | **GitLab:** Code → Tags | Verify it's there (optional: "Create release") |
 
-> At Step 5\*, of the version bump will not be pinned to the commit you just pushed in Step 3, then you need to use the `git tag` in Step 3\* below in "Related".
+> To tag an older commit, substitute §3b Step 3 for Step 5, then push the tag in Step 6.
 
 ### 3b. Related
 
@@ -189,13 +191,14 @@ A tag is a permanent label on one commit — "this is v0.1.1." Annotated tags (`
 | `git diff --stat` | See the scope of changes without reading the entire diff |
 | `git diff --staged --stat` | Check what you're actually about to commit |
 
-### 4b. Before Merging
+### 4b. Checking the Repository and Branch
 
 | Command | Shows |
 | --- | --- |
-| `git rev-parse --show-toplevel` | Confirm which repository you're in |
+| `git rev-parse --show-toplevel` | Show the repository root |
+| `git branch -vv` | Show the current branch and its upstream |
 
-### 4c. After Merging
+### 4c. History and Merges
 
 | Command | Shows |
 | --- | --- |
@@ -203,6 +206,11 @@ A tag is a permanent label on one commit — "this is v0.1.1." Annotated tags (`
 | `git log --oneline -20` | Last 20 commits only — far more readable |
 | `git show <hash>` | What changed in one specific commit |
 | `git log --oneline --graph --all` | Branches and merges visualized in the terminal |
+
+**Only while the operation is in progress**
+
+| Command | Does |
+| --- | --- |
 | `git rebase --abort` | Back out of a troublesome rebase |
 | `git merge --abort` | Attempt to return to the pre-merge state |
 
@@ -251,7 +259,9 @@ A tag is a permanent label on one commit — "this is v0.1.1." Annotated tags (`
 | `git reset --hard <hash>` | ⚠️ Move the current branch back to that commit and reset tracked files |
 | `git reset --hard HEAD` | ⚠️ Discard staged and unstaged changes to tracked files |
 
-> A hard reset generally leaves unrelated untracked files alone, although it can remove untracked files that obstruct restoring tracked paths. Also, an ordinary `git push` after resetting behind the remote will normally be rejected. The danger of overwriting remote history generally arises when forcing the push.
+> **Before a hard reset on either PC** — `git reset --hard` discards staged and unstaged edits to tracked files. Unrelated untracked files usually survive, but Git can remove files or folders that block a tracked path. Save anything you need first.
+>
+> **Already pushed?** A reset affects this PC. If you reset behind the remote, a normal push will usually be rejected. **Stop there.** A force-push can remove commits from the remote branch, including work from the other PC. Check both PCs for unpushed work and compare their branches with the remote. To undo a published change without rewriting history, use `git revert <hash>`.
 
 ### 6c. Others
 
@@ -260,13 +270,15 @@ A tag is a permanent label on one commit — "this is v0.1.1." Annotated tags (`
 | `git revert <hash>` | Create a new commit that reverses an earlier commit |
 | `git clean -nd` | Preview untracked files and directories that would be removed |
 
+---
+
 ## 7. Temporarily Putting Work Aside (Stashing)
 
 | Command | Does |
 | --- | --- |
 | `git stash push -u -m "Description"` | Put aside tracked changes and untracked files |
 | `git stash list` | Show saved stashes |
-| `git stash show -p` | Inspect the latest stash |
+| `git stash show -p -u` | Inspect the latest stash |
 | `git stash apply` | Restore the latest stash and keep the stash |
 | `git stash pop` | Restore the latest stash and remove it if successful |
 | `git stash drop` | Delete the latest stash |
@@ -344,7 +356,7 @@ To start a new project (local on Machine 1) and continue it as local on the Mach
 - If `Temp/` gets tracked, untrack it with `git rm -r --cached Temp/`.
 - Commit often, small and focused.
 - `warning: LF will be replaced by CRLF` is fine. Ignore it.
-- Rebasing rewrites parent commits and changes hashes. Never rebase anything already pushed to a shared public branch. `pull --rebase` reorders your *unpushed* commits, which is always fine. The "never rebase shared history" rule is about *already-pushed* commits, a different thing.
+- Rebase replays commits on a new base. Check which commits are unpublished before rebasing. If you hit a conflict and need to back out, use `git rebase --abort`.
 - `git checkout <hash>` with **no filename** detaches HEAD — the whole project jumps to that commit.
     - To revert one file instead: `git restore --source=<hash> <file>`
     - To escape detached HEAD: `git switch main`, then `git restore .`
@@ -353,30 +365,30 @@ To start a new project (local on Machine 1) and continue it as local on the Mach
 ### 10c. Things I Learned from Someone Else **BEFORE** I Learned Them the Hard Way
 
 - LFS is per-machine, not per-repo. Run `git lfs install` once on the second machine *before* you clone any projects. If you skip it, your FBX/textures/video come down as tiny text "pointer" files instead of the real assets, and Unity opens to a pile of broken pink/missing references. Your `.gitattributes` travels with the repo, but the LFS *program* has to be present locally on each PC.
-- Watch GitHub's LFS quota. This is the one that might actually bite you. GitHub's free tier is 10 GB of LFS storage and 10 GB/month bandwidth. A Unity project with baked lighting, video files, and high-res textures blows past that fast, and every git clone/big pull on the laptop spends bandwidth. If a project is asset-heavy, either add metered billing (not cheap; as of 7/30/26, additional storage is $0.07 per GiB and additional data transfer out is $0.0875 per GiB) or see about keeping that particular project on your LLNL GitLab instead, which has its own limits.
-- If the "pull when you sit, push when you stand" discipline slips, Git stops you — rejected `push`, run `pull --rebase`, `push` again. The only way to convert that into real damage is to reach for `--force` when you see the rejection, and now you know exactly why not to.
+- Watch GitHub's LFS quota. This is the one that might actually bite you. GitHub's free tier is 10 GiB of LFS storage and 10 GiB/month bandwidth. A Unity project with baked lighting, video files, and high-res textures blows past that fast, and every git clone/big pull on the laptop spends bandwidth. If a project is asset-heavy, either add metered billing (not cheap; as of 7/30/26, additional storage is $0.07 per GiB and additional data transfer out is $0.0875 per GiB) or see about keeping that particular project on your LLNL GitLab instead, which has its own limits.
+- **Push rejected?** Read the reason first. For a non-fast-forward rejection, check the branch and working tree, then run `git fetch` and `git status`. Rebase unpublished work only after confirming the upstream. Resolve conflicts or abort before retrying. For GH013 on kwpledger-site, see §1c.
 
 ### 10d. `git pull` Says "Already up to date", but Files Are Missing
 
 - **Symptom:** GitHub shows files that aren't in your local folder. `git pull` reports `Already up to date.` and changes nothing.
-- **Cause:** You're standing on a stale branch. `git pull` only fetches the branch you're *on* — so "up to date" is true and useless at the same time. Usually a leftover PR branch you merged weeks ago and never switched away from.
+- **Likely cause** — You pulled on a different branch. Git can fetch several branches, but a plain pull normally integrates the current branch's upstream. Check `git branch -vv`. The example below assumes you intended to work on `main`.
 - **Fix:**
 
     | \# | Command | Does |
     | --- | --- | --- |
-    | 1 | `git status` | **Line 2** names your branch — that's the answer |
-    | 2 | `git switch main` | Get back on the real branch |
-    | 3 | `git pull` | Now it actually pulls |
-    | 4 | `git branch -d <stale>` | Delete the bookmark so it can't recur |
+    | 1 | `git status` | Read **On branch** and check for unsaved work before switching |
+    | 2 | `git switch main` | Switch only if main is the intended branch |
+    | 3 | `git pull --ff-only` | Stop if the branches have diverged |
+    | 4 | `git branch -d <stale>` | Optional. Check the branch against main below **before** deleting it |
 
 - `Your branch is behind 'origin/main' by N commits, and can be fast-forwarded` is the **safe** message. No merge, no conflict — the pointer just slides forward.
 
 > **Before deleting, prove nothing is stranded on it:**
 > - `git merge-base --is-ancestor <branch> origin/main && echo "fully merged"`
 > - Prints the message = every commit on that branch is already in `main`, safe to delete.
-> - Silence = it has unique work; look before you delete.
+> - No confirmation? Stop and inspect. A squash merge can preserve the changes under a different commit ID.
 
-**The trap:** `git status` line 2 has said `On branch <wrong-thing>` the entire time. It doesn't read as a warning, so you skim past it. When a pull comes back empty and you expected files, check the branch before you check the network.
+**The trap:** `git status` has said `On branch <wrong-thing>` the entire time. It doesn't read as a warning, so you skim past it. When a pull comes back empty and you expected files, check the branch before you check the network.
 
 *Seen 9/6/2026 — kwpledger-site, branch `updates`, stranded a month, 44 commits behind, two docs apparently "missing."*
 
@@ -404,6 +416,10 @@ To start a new project (local on Machine 1) and continue it as local on the Mach
 ---
 
 ## 11. In Case of Dire Emergency
+
+> **Before a hard reset on either PC** — `git reset --hard` discards staged and unstaged edits to tracked files. Unrelated untracked files usually survive, but Git can remove files or folders that block a tracked path. Save anything you need first.
+>
+> **Already pushed?** A reset affects this PC. If you reset behind the remote, a normal push will usually be rejected. **Stop there.** A force-push can remove commits from the remote branch, including work from the other PC. Check both PCs for unpushed work and compare their branches with the remote. To undo a published change without rewriting history, use `git revert <hash>`.
 
 ### 11a. "Oh crap. Where did my commit go?"
 

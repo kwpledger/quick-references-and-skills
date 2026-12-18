@@ -85,7 +85,7 @@ Blender transforms are sentences: **verb --> axis --> amount --> confirm.**
 | `F9` | Reopen the last operation's settings panel |
 | `Shift` + `R` | Repeat last action |
  
-> ⚠️ **Apply your scale.** An object scaled in Object Mode has Scale ≠ 1, and modifiers (Bevel, Solidify, Array) and exports all inherit that distortion. Before modifiers or export: `Ctrl` + `A` --> **Scale** (or **All Transforms**). This is the single most common source of "why is my bevel lopsided" and "why is it the wrong size in Unity."
+> ⚠️ **Apply your scale.** A nonuniform Object Mode scale can make bevels look lopsided. In Object Mode, use `Ctrl` + `A` --> **Scale** before adjusting modifiers. For static props, use **Rotation & Scale** when you also want to bake rotation. **All Transforms** includes Location and can move the origin away from the hinge you just lined up.
  
 ---
  
@@ -186,7 +186,7 @@ Properties panel --> wrench tab --> **Add Modifier**. The stack runs **top to bo
  
 > **Auto Keying** is the record button in the Timeline — same trap as Unity's record button. **Turn it off when done**, or every layout nudge becomes a keyframe.
  
-**Frame rate** lives in Properties --> **Output** tab. Match it to the engine target (RHWM is **60 fps**) *before* animating; retiming afterward stretches every key.
+**Frame rate** lives in Properties --> **Output**. Set it before animating. RHWM targets **60 fps**.
 
 **Animation frame rate and game frame rate are independent.** Follow the project's animation and export conventions. Changing Blender's frame rate after placing keyframes changes the animation's duration unless you retime the keys.
  
@@ -198,13 +198,13 @@ Properties panel --> wrench tab --> **Add Modifier**. The stack runs **top to bo
 
 ### The Differences Between the `.glb` and `.gltf`
 
-Both options export the exact same 3D data (meshes, materials, animations, and PBR shaders) using the Khronos glTF 2.0 specification—the only difference is how the files are packaged. The dropdown menu under "glTF 2.0" has three choices:
+GLB and glTF use the same glTF 2.0 data model. Packaging options depend on the Blender version. Only supported material features survive export. Test one material in the engine first.
 
 1. glTF Binary (`.glb`)
 
     This packs everything into a single binary file.
     - What you get: One `.glb` file containing the JSON scene structure, binary geometry data, and all image textures.
-    - Pros: Impossible to lose or break texture links when moving files around; fastest to load on the web or in game engines (only one file request).
+    - Pros: With embedded textures you can move the model as one file.
     - Cons: Not human-readable. You cannot open it in a text editor to quickly tweak a material name or swap a texture without re-exporting.
 
 2. glTF Separate (`.gltf` + `.bin` + textures)
@@ -214,17 +214,17 @@ Both options export the exact same 3D data (meshes, materials, animations, and P
     - Pros: Easy to inspect or edit in a text editor; great for version control (like Git) or projects where multiple 3D models share the exact same texture files without duplicating them.
     - Cons: If you move the .gltf file without its accompanying `.bin` or texture folder, the model breaks.
 
-3. glTF Embedded (`.gltf`)
+3. glTF Embedded (`.gltf`, only if your exporter offers it)
 
     This stores everything inside a single text-based JSON file.
     - What you get: One `.gltf` file where the geometry and textures are converted into long Base64 text strings inside the JSON.
     - Pros: Single file like a `.glb`, yet still readable as text.
-    - Cons: Base64 encoding bloats the file size by roughly 20–30% and takes longer to parse, making it rarely used in production.
+    - Cons: Base64 encoding bloats the file size by roughly one third for the encoded data and takes longer to parse, making it rarely used in production.
 
 | Feature | GLB (`.glb`) | glTF Separate (`.gltf`) | glTF Embedded (`.gltf`) |
 | --- | --- | --- | --- |
 | File Count | 1 single file | Multiple (`.gltf`, `.bin`, images) | 1 single file |
-| File Size | Smallest / standard | Same total size as GLB | ~20–30% larger |
+| File Size | Compact binary | Usually similar to GLB | Larger due to Base64 |
 | Human-Readable | No (binary) | Yes (JSON) | Yes (JSON + Base64) |
 | Best Use Case | Game engines, web/AR, sharing | Editing textures, Git, debugging | Quick text-based inspection |
 
@@ -240,13 +240,15 @@ Both options export the exact same 3D data (meshes, materials, animations, and P
 - [ ] Normals checked with Face Orientation (§5)
 - [ ] Objects named meaningfully — the names become the engine's names
 
-### Settings worth knowing
+### FBX settings only
+
+Use `File --> Export --> FBX (.fbx)` for the FBX pipeline. Save a separate preset. The glTF exporter has different controls.
  
 | Setting | Recommended | Why |
 | --- | --- | --- |
 | **Limit to → Selected Objects** | ✓ | Export only what you meant to |
 | **Object Types** | Mesh, Armature (Empty if needed) | ⚠️ **Leave Camera and Light unchecked** — this prevents the bundled-lights problem in the Unity reference §6 at the source |
-| **Apply Scalings** | FBX Units Scale | Lands at scale `1` in-engine |
+| **Apply Scalings** | FBX Units Scale | Check the imported dimensions with the cube test below |
 | **Apply Modifiers** | ✓ | Bakes the modifier stack into the exported mesh |
 | **Path Mode / Embed Textures** | Copy + Embed | Textures travel inside the FBX (Unity extracts them to `.fbm`) |
 | **Bake Animation** | ✓ only if the object is animated | Otherwise it's dead weight |
@@ -263,14 +265,14 @@ Before trusting a new export preset, export a 1 m × 1 m × 1 m cube.
 
 Also verify the object's forward direction, pivot, and scale. Fix the pipeline before exporting an entire collection of assets.
 
-### Unity: the −90° rotation
+### Unity FBX — the −90° rotation
  
 Blender is **Z-up**; Unity is **Y-up**. Exported with defaults, props often arrive with **Rotation X = −90** on the root. Pick one fix:
  
 1. Unity side: FBX importer --> Model tab --> **Bake Axis Conversion** ✓
 2. Blender side: FBX export --> **Apply Transform** ✓ (marked experimental — fine for static meshes, can misbehave with armatures)
 
-### Unreal: different units, same up-axis
+### Unreal FBX — different units, same up-axis
  
 Unreal is **Z-up like Blender** but works in **centimeters**. Static meshes exported with the settings above generally arrive at correct size and orientation. Character rigs have known quirks (an extra root bone, scale surprises) — see `Unreal Engine Quick Reference.md` §8 and verify with your first character before trusting a pipeline.
  

@@ -8,7 +8,7 @@ Instructions: Set up this folder structure in any new Unreal Project. These will
 
 Notes:
 - Unreal's equivalent of Assets is Content. Folders created in File Explorer are fine while they are EMPTY. Once assets are in them, move and rename only in the Content Browser (see Unreal Engine Quick Reference §9).
-- Git does not track empty folders. Unity's folder .meta files hide this; Unreal has no .meta files, so an empty folder disappears on clone. Put an empty .gitkeep file in each one. The Content Browser ignores it.
+- Git tracks files. To recreate an otherwise empty folder on clone, commit a .gitkeep file inside it. Unity folder metadata does not change this Git behavior.
 - Fab packs install their own top-level folders directly under Content. Leave them where Fab puts them. That is the reason everything of yours lives under _Project.
 - Movies is a magic folder, like StreamingAssets in Unity: media files there get packaged with the build. It must sit at the Content root.
 - .gitkeep is an ordinary placeholder filename with no special Git behavior.
@@ -77,4 +77,4 @@ Shaders                 → Materials/Masters (Material Instances go in Instance
 StreamingAssets / Video → Movies
 Settings/BuildProfiles  → no folder; these live in Config\ outside Content
 ThirdParty              → no folder; Fab content creates its own
-Developers              → optional personal sandbox, one subfolder per person, safe to exclude from builds
+Developers              → optional personal sandbox, one subfolder per person, exclude from builds only after checking dependencies

@@ -248,13 +248,9 @@ Especially after deleting lights.
 
 ⚠️ **Same filename + existing `.meta` preserves the asset GUID.** References to individual meshes, clips, bones, materials, and child objects can still break if the replacement FBX has a different internal structure. Commit before swapping, then verify every affected prefab and scene.
 
-**What the swap carries vs. what it doesn't:**
+**What to check after the swap**
 
-| Carries over | Does not carry over |
-| --- | --- |
-| GUID, and every scene reference pointing at it | Per-instance runtime wiring (§4) |
-| Interactable components and colliders already on instances | The Animator state / Timeline track / interact-script that *triggers* a clip |
-| The animation clips themselves — the visual capability | Which instances are actually functional |
+The FBX keeps its GUID when its original `.meta` stays in place. A clip or mesh inside that file also has a local ID. A new hierarchy can break child overrides and animation paths even when the asset GUID stays the same. Test the Animator, Timeline track or interaction script that triggers each clip (§4).
 
 A checklist:
 - [ ] Original .meta file preserved
@@ -292,14 +288,14 @@ Before `git add -A` or `git add --all`:
 
 - [ ] Save all scenes (`Ctrl` + `S`) **and** the project (`File --> Save Project`).
 - [ ] Close Unity before major reverts or branch switches (prevents file locking).
-- [ ] `Project Settings --> Editor --> Version Control` = **Visible Meta Files**.
+- [ ] `Project Settings --> Version Control --> Mode` = **Visible Meta Files**.
 - [ ] `Project Settings --> Editor --> Asset Serialization` = **Force Text**.
 
 **Note:** Be careful with GitHub Large File Storage on your *personal* account. It is very limited: 10 GiB of storage total, plus 10 GiB of download bandwidth per month. Going over either can get expensive quickly. More detail can be found in the Git LFS quota/billing note, which lives in `Git Quick Reference.md` §10c.
 
 > **The Golden Rule of Unity Git:** never delete, move, or rename a file outside the Unity Project window.
 >
-> Unity keeps a hidden `.meta` file for every asset. Move `Character.fbx` in File Explorer and its `.meta` stays behind — breaking every texture and animation link tied to that character. Always rename and move inside Unity's **Project** tab.
+> Unity keeps a companion `.meta` file for every asset. Move `Character.fbx` in File Explorer and its `.meta` stays behind — breaking every texture and animation link tied to that character. Always rename and move inside Unity's **Project** tab.
 >
 > *Exception:* overwriting a file in place with an identical filename (see §6, placeholder FBX swap).
 
