@@ -4,7 +4,7 @@
 
 **Verified (and occasionally updated) by:** Claude and ChatGPT/Codex
 
-**Last updated:** December 17, 2026
+**Last updated:** December 20, 2026
 
 ---
 
@@ -13,6 +13,7 @@
 | Reference | Last Updated |
 | --- | --- |
 | [Blender](Blender%20Quick%20Reference.md) | 2026-12-16 |
+| [FFmpeg](FFmpeg%20Quick%20Reference.md) | 2026-12-20 |
 | [Git](Git%20Quick%20Reference.md) | 2026-12-16 |
 | [Terminal](Terminal%20Quick%20Reference.md) | 2026-12-16 |
 | [Unity](Unity%20Quick%20Reference.md) | 2026-12-16 |
