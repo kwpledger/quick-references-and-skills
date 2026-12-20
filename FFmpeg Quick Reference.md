@@ -15,7 +15,7 @@ FFmpeg and ffprobe: convert, compress, trim, join, resize, pull frames, fix audi
 | I want to... | Section |
 | --- | --- |
 | See what's inside a file (codec, length, resolution, fps, color tags) | [2](#2-inspect-a-file-ffprobe) |
-| Convert MKV / MOV / AVI / WEBM to MP4 | [3](#3-convert-one-format-to-another) |
+| Convert MKV / MOV / AVI / WEBM to MP4 | [3](#3-convert-one-format-to-another) · script: [16.3](#163-convert-tomp4ps1--convert-videos-to-mp4-one-after-another) |
 | Make a file smaller | [4](#4-compress--control-quality) |
 | Cut out a clip / trim the start or end | [5](#5-trim--cut) |
 | Join several videos into one | [6](#6-join--concatenate) |
@@ -612,6 +612,102 @@ pause
 ```
 
 Only works on **H.264** MP4s. For HEVC files, swap `h264_metadata` for `hevc_metadata`.
+
+### 16.3. `Convert-ToMp4.ps1` — convert videos to MP4, one after another
+
+Asks for a video path, saves `<name>.mp4` in the same folder, then asks whether to convert another. Any answer starting with `y` loops back; anything else ends the script.
+
+- **Already H.264** (8-bit 4:2:0) with AAC/MP3 audio or no audio: repackaged with `-c copy`. Seconds, no quality change.
+- **Anything else** (AVI, WEBM, MOV, HEVC...): re-encoded with the universal settings from [§3.2](#32-re-encode-to-a-universal-mp4-plays-everywhere-browsers-powerpoint-storyline-unity-phones) (H.264 CRF 20 + AAC 192k).
+- An **MP4 input** is saved as `<name>-converted.mp4`, since FFmpeg can't overwrite the file it's reading.
+- Asks before overwriting an existing output. A wrong path prints "File not found" instead of ending the script.
+- Keeps the first video and first audio track only; subtitles and extra audio tracks are dropped.
+
+```powershell
+# Convert-ToMp4.ps1
+# Asks for a video path, converts it to MP4 in the same folder, then offers to do another.
+# Requires ffmpeg and ffprobe on PATH (winget install Gyan.FFmpeg).
+# Works in Windows PowerShell 5.1 and PowerShell 7.
+
+function Get-StreamInfo($path, $selector, $entries) {
+    $result = ffprobe -v error -select_streams $selector -show_entries "stream=$entries" -of csv=p=0 "$path"
+    if ($result) { return ($result | Select-Object -First 1).Trim() } else { return "" }
+}
+
+do {
+    Write-Host ""
+    $video = (Read-Host "Paste the full path of the video to convert").Trim().Trim('"')
+
+    if (-not (Test-Path -LiteralPath $video -PathType Leaf)) {
+        Write-Host "File not found: $video" -ForegroundColor Red
+    }
+    else {
+        $video  = (Get-Item -LiteralPath $video).FullName
+        $folder = Split-Path -LiteralPath $video
+        $name   = [System.IO.Path]::GetFileNameWithoutExtension($video)
+        $output = Join-Path $folder "$name.mp4"
+
+        # An MP4 can't be written over itself, so give an MP4 input's copy a different name.
+        if ($output -eq $video) {
+            $output = Join-Path $folder "$name-converted.mp4"
+        }
+
+        $go = $true
+        if (Test-Path -LiteralPath $output) {
+            $answer = Read-Host "$output already exists. Overwrite it? (y/n)"
+            if ($answer -notmatch '^\s*y') {
+                Write-Host "Skipped." -ForegroundColor Yellow
+                $go = $false
+            }
+        }
+
+        if ($go) {
+            # If the video is already H.264 (8-bit 4:2:0) and the audio is AAC/MP3 or absent,
+            # just repackage it: seconds, no quality loss. Otherwise re-encode to H.264 + AAC.
+            $vcodec = Get-StreamInfo $video "v:0" "codec_name"
+            $pixfmt = Get-StreamInfo $video "v:0" "pix_fmt"
+            $acodec = Get-StreamInfo $video "a:0" "codec_name"
+
+            if (-not $vcodec) {
+                Write-Host "No video stream found in that file." -ForegroundColor Red
+            }
+            else {
+                $canCopy = ($vcodec -eq "h264") -and ($pixfmt -eq "yuv420p") -and
+                           (($acodec -eq "") -or ($acodec -eq "aac") -or ($acodec -eq "mp3"))
+
+                if ($canCopy) {
+                    Write-Host "Already H.264. Repackaging without re-encoding..." -ForegroundColor Cyan
+                    $codecArgs = @("-c", "copy")
+                }
+                else {
+                    Write-Host "Re-encoding ($vcodec / $(if ($acodec) { $acodec } else { 'no audio' })) to H.264 + AAC. This can take a while..." -ForegroundColor Cyan
+                    $codecArgs = @("-c:v", "libx264", "-crf", "20", "-preset", "medium",
+                                   "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k")
+                }
+
+                ffmpeg -hide_banner -loglevel error -stats -y `
+                    -i "$video" `
+                    -map 0:v:0 -map "0:a:0?" `
+                    @codecArgs `
+                    -movflags +faststart `
+                    "$output"
+
+                if ($LASTEXITCODE -eq 0) {
+                    Write-Host "Saved: $output" -ForegroundColor Green
+                }
+                else {
+                    Write-Host "FFmpeg failed to convert $video" -ForegroundColor Red
+                }
+            }
+        }
+    }
+
+    Write-Host ""
+    $again = Read-Host "Convert another video? (y/n)"
+} while ($again -match '^\s*y')
+
+Write-Host "Done."
+```
 
 ---
 
