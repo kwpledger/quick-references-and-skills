@@ -348,7 +348,7 @@ Use `-2`, not `-1`: H.264 needs even dimensions, and `-2` rounds to the nearest 
 | Frame at 0:42 as PNG | `ffmpeg -ss 00:00:42 -i in.mp4 -frames:v 1 frame.png` |
 | Frame at 0:42 as high-quality JPG | `ffmpeg -ss 00:00:42 -i in.mp4 -frames:v 1 -q:v 2 frame.jpg` |
 | **Last frame (fast)** | `ffmpeg -sseof -3 -i in.mp4 -update 1 -q:v 2 last.jpg` |
-| **Last frame (exact, reads whole file)** — what `Get-LastFrame.ps1` does | `ffmpeg -i in.mp4 -map 0:v:0 -fps_mode passthrough -update 1 last.png` |
+| **Last frame as PNG** — what `Get-LastFrame.ps1` does | `ffmpeg -sseof -3 -i in.mp4 -map 0:v:0 -fps_mode passthrough -update 1 last.png` |
 | First frame | `ffmpeg -i in.mp4 -frames:v 1 first.png` |
 | Best "thumbnail" frame from the first part | `ffmpeg -i in.mp4 -vf thumbnail -frames:v 1 thumb.png` |
 
@@ -578,6 +578,7 @@ $name = [System.IO.Path]::GetFileNameWithoutExtension($video)
 $output = Join-Path $folder "$name-last-frame.png"
 
 ffmpeg -hide_banner -loglevel error -stats -y `
+    -sseof -3 `
     -i "$video" `
     -map 0:v:0 `
     -fps_mode passthrough `
@@ -591,7 +592,7 @@ if ($LASTEXITCODE -ne 0) {
 Write-Host "Saved: $output"
 ```
 
-It decodes every frame and keeps overwriting the PNG (`-update 1`), so the last one wins. That is exact but slow on long videos. **Faster:** replace the `-i "$video"` line with `-sseof -3 -i "$video"` to start 3 seconds from the end.
+`-sseof -3` jumps to 3 seconds before the end, so FFmpeg only decodes those last few seconds instead of the whole video. It then keeps overwriting the PNG (`-update 1`), so the final frame is what stays. The result is the same frame a full decode gives (checked on a 20-second and a 1.5-second clip; videos shorter than 3 seconds just start from the beginning).
 
 ### 16.2. `recolor-h.264-videos.bat` — tag every MP4 in the folder as BT.709
 
