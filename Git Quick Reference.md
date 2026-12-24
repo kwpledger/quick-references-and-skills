@@ -4,7 +4,7 @@
 
 **Verified (and occasionally updated) by:** Claude and ChatGPT/Codex
 
-**Last updated:** December 16, 2026
+**Last updated:** December 23, 2026
 
 Git, GitHub, and GitLab — ordered by how often it actually gets used: daily workflow first, emergencies last.
 
@@ -20,7 +20,7 @@ Git, GitHub, and GitLab — ordered by how often it actually gets used: daily wo
 | 2 | `git pull --rebase` | Get whatever the OTHER machine pushed since your last push here (Do this BEFORE you push.) |
 | 3 | `git status` | Confirm everything is up to date |
 
-**Wrong branch or unexpected changes? STOP before pulling.** The right branch might be a feature branch. A stash count is a reminder to run `git stash list` on this PC. Figure out what they are before pulling. Commit them or stash them if you need to keep them.
+**Wrong branch or unexpected changes? STOP before pulling.** The right branch might be a feature branch. A stash count is a reminder to run `git stash list` on this PC. Figure out what they are before pulling. Commit them or stash them if you need to keep them. (See §7 for more on `git stash`.)
 
 > 1. `git pull --rebase` fetches upstream changes and replays your local, unpublished commits on top of them. Avoid rebasing commits other people have already based their work on.
 > 2. Remember the Mnemonic: "Pull when you sit down, push when you get up." The committing-point ritual below covers the "get up" half.
@@ -273,6 +273,14 @@ A tag is a permanent label on one commit — "this is v0.1.1." Annotated tags (`
 ---
 
 ## 7. Temporarily Putting Work Aside (Stashing)
+
+**Kevin Note 2026-12-23:** I have always found `git stash` to be confusing. I think I have it figured out now though. From Google AI:
+
+> **What `git stash` is actually for**
+> 
+> `git stash` sets unfinished work aside and resets your working tree back to the last commit — usually so you can switch branches or pull updates without committing half-done code.
+> 
+> If you stash just those two files (`git stash push -u -- path/to/file1 path/to/file2`), Git removes their changes from your working folder completely until you run `git stash pop`. That works, but it adds an extra step where you can forget to pop them back later (or hit merge conflicts when you do).
 
 | Command | Does |
 | --- | --- |
