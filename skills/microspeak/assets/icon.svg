@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">MicroSpeak outline in a speech bubble</title>
+  <path fill="#e5ebff" stroke="#393381" stroke-width="4" stroke-linejoin="round" d="M14 6h36a9 9 0 0 1 9 9v26a9 9 0 0 1-9 9H29L13 60V50a9 9 0 0 1-8-9V15a9 9 0 0 1 9-9Z"/>
+  <path stroke="#393381" stroke-width="4" stroke-linecap="round" d="M16 18h32M28 28h17M28 38h11"/>
+  <g fill="#de5424"><circle cx="19" cy="28" r="3"/><circle cx="19" cy="38" r="3"/></g>
+</svg>
