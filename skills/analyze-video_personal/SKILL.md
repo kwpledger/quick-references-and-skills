@@ -25,6 +25,7 @@ This skill matches analyze-video in every step except naming. Folder and file na
 - Quote every Windows path, because folder names contain spaces and parentheses.
 - Never type the STEM by hand. Take it from the name yt-dlp reports in Step 2, and check it against the file listing in Step 4.
 - **A `%` in the title breaks ffmpeg image patterns.** If STEM contains `%`, write each one as `%%` in the `frames\` and `sheets\` paths of Steps 6 and 7 (for example `Top 1%% Use`). Leave the `-i` MP4 path in Step 6, every non-ffmpeg command, and the `%05d` and `%03d` counters unchanged.
+
 ## Title cleaning
  
 yt-dlp applies these two metadata replacements to the title before it builds the file name. They do not touch the video ID:
@@ -60,7 +61,7 @@ For a YouTube video or a video on another website, say: "Paste the video's URL."
 For anything else, yt-dlp must tell us whether it supports the site. Tell Kevin to run these in PowerShell and paste the output:
 
 ```
-pip install -U "yt-dlp[default,curl-cffi]"
+pip install -U "yt-dlp[default,curl-cffi]
 yt-dlp --js-runtimes node --simulate --print "%(extractor_key)s | %(id)s | %(title)s" --list-subs "VIDEO_URL"
 ```
 

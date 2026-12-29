@@ -10,7 +10,9 @@ Walk Kevin through the review one step at a time. Do not give the next step unti
  
 Use AskUserQuestion for choices. Use plain text for anything that needs a typed answer, such as a URL.
  
-This skill matches analyze-video in every step except naming. Folder and file names are built from the video title with these characters removed: periods, hyphens, en and em dashes, colons, commas, and any other character Windows rejects. Apostrophes and parentheses are kept. The YouTube video ID (`v-ID`) is never changed, because the skill uses it to match a folder to its video.
+This skill matches analyze-video in every step except naming. Folder and file names are built from the video title with these characters removed: periods, hyphens, en and em dashes, colons, commas, and any other character Windows rejects. Apostrophes and parentheses are kept. The video ID (`v-ID`) is never changed, because the skill uses it to match a folder to its video.
+ 
+**Site tag.** File names carry a site tag before the ID: `(SITE v-ID)`. SITE is `YouTube` for YouTube videos, so existing YouTube folders keep their names. For other sites, SITE is the extractor name yt-dlp reports in Step 1 (for example `MSN`, giving `(MSN v-AA26aeqe)`). Wherever a command below contains `SITE`, replace it with that tag.
  
 ## Fixed settings
  
@@ -22,6 +24,7 @@ This skill matches analyze-video in every step except naming. Folder and file na
 - Contact sheets: 20 frames each (5 across, 4 down), in `STEM\sheets\`. `sheet_001.jpg` covers seconds 0 to 19, `sheet_002.jpg` covers seconds 20 to 39, and so on. Tell Kevin the range for each sheet when you read it.
 - Quote every Windows path, because folder names contain spaces and parentheses.
 - Never type the STEM by hand. Take it from the name yt-dlp reports in Step 2, and check it against the file listing in Step 4.
+
 ## Title cleaning
  
 yt-dlp applies these two metadata replacements to the title before it builds the file name. They do not touch the video ID:
@@ -34,25 +37,44 @@ Existing folders created under the old naming are not renamed automatically. Ask
  
 ## Step 0: Start
  
-Before asking anything, check that the device link can read `C:\claude\video-analysis`. If it can't, stop and tell Kevin that Filesystem access to that folder isn't active in this session, and that a new session may be needed after the permission change. Do not continue until the folder is readable.
+Before asking anything, check that the device link can read `C:\claude\video-analysis`. If it can't, stop and tell Kevin that Filesystem access to that folder isn't active in this session, and that a new session may be needed after the permission change. Do not continue until the folder is readable. Also confirm that the `_yt-dlp_saves` subfolder exists there. If the root folder has been renamed or moved, `New-Item -Force` in Step 5 will silently recreate an empty root, and ffmpeg will then fail to find the MP4.
  
 Then ask with AskUserQuestion:
  
-1. **Video source?** Options: YouTube video, One of my own videos.
-If it is one of his own videos, skip Steps 1 to 3. Ask him to put the MP4 in the saves folder, and ask for its exact file name. Then go to Step 4.
+1. **Video source?** Options: YouTube video, Video on another website, One of my own videos.
+If it is one of his own videos, skip Steps 1 to 3. Ask him to put the MP4 in the saves folder, renamed by the title cleaning rules (there is no video ID), and ask for its exact file name. Then go to Step 4.
  
-Then say: "Paste the video's URL."
+Own videos have no captions. Before Step 8, have Kevin make them in Subtitle Edit: **Video → Speech to text…**, engine Whisper CPP, model small.en, language English, then **Transcribe**. Then **File → Save as**, WebVTT, saved into the project folder as `STEM.en.vtt` (SubRip `.en.srt` also works). A transcription quality report may appear afterwards. Short-line warnings in it can be ignored.
+ 
+For a YouTube video or a video on another website, say: "Paste the video's URL."
  
 ## Step 1: Confirm the video ID
  
-From the URL, the ID is the part after `v=` (for example, `https://www.youtube.com/watch?v=ABC123` gives `ABC123`). Confirm the ID back to Kevin before continuing.
+**YouTube:** the ID is the part after `v=` (for example, `https://www.youtube.com/watch?v=ABC123` gives `ABC123`). Confirm the ID back to Kevin before continuing.
+ 
+**Another website:** first check whether the page is really a YouTube video shown on another site.
+ 
+- An MSN URL with `ytid=` (for example `https://www.msn.com/en-us/video?ytid=zRMAvMSSSII`) is a YouTube video. The `ytid` value is the YouTube ID. Rewrite it as `https://www.youtube.com/watch?v=ID`, confirm the ID with Kevin, and follow the YouTube path with SITE = `YouTube`. yt-dlp rejects the `ytid=` form as an unsupported URL.
+- An MSN URL ending in `/vi-AA…` is a video MSN hosts itself. yt-dlp's MSN extractor handles it (tested 2026-11-25: `MSN | AA26aeqe | …`).
+ 
+For anything else, yt-dlp must tell us whether it supports the site. Tell Kevin to run these in PowerShell and paste the output:
+ 
+```
+uv tool upgrade yt-dlp
+yt-dlp --js-runtimes node --simulate --print "%(extractor_key)s | %(id)s | %(title)s" --list-subs "VIDEO_URL"
+```
+ 
+- If the extractor printed is `Youtube`, the page is a YouTube video shown on another site. Use SITE = `YouTube` (capital T, so names match existing folders) and the YouTube URL for every later step.
+- If it prints any other extractor, ID, and title, use the extractor name as SITE and confirm SITE and ID back to Kevin. Note from the `--list-subs` output whether English captions exist, their exact language code (for example `en` or `en-us`), and their format (for example `vtt` or `ttml`). MSN captions come as `en-us` in `ttml`.
+- If it says "Unsupported URL", the page is blocked, or the extractor errors, stop. Do not guess a fix. Tell Kevin the site isn't usable through yt-dlp and offer the fallback: he saves the MP4 himself (or finds the same video on the creator's YouTube channel) and continues as "One of my own videos".
+- If no English captions are listed, tell Kevin now that the transcript will come from Subtitle Edit, using the same steps as for his own videos, before Step 8.
  
 ## Step 2: Get the exact file name from yt-dlp
  
 Tell Kevin to run this in PowerShell. It asks yt-dlp for the file name without downloading anything:
  
 ```
-yt-dlp --js-runtimes node --skip-download --windows-filenames --replace-in-metadata title "[.,:;\-\u2013\u2014]" "" --replace-in-metadata title "\s{2,}" " " --print filename -o "%(title)s (YouTube v-%(id)s).%(ext)s" "VIDEO_URL"
+yt-dlp --js-runtimes node --skip-download --windows-filenames --replace-in-metadata title "[.,:;\-\u2013\u2014]" "" --replace-in-metadata title "\s{2,}" " " --print filename -o "%(title)s (SITE v-%(id)s).%(ext)s" "VIDEO_URL"
 ```
  
 Replace `VIDEO_URL` with the URL. Ask him to paste the printed line and check it against the title cleaning rules above. Drop the extension to get STEM. Use STEM exactly as printed for every later step, and do not reword the title.
@@ -62,9 +84,13 @@ Replace `VIDEO_URL` with the URL. Ask him to paste the printed line and check it
 Tell Kevin to run these two commands in PowerShell:
  
 ```
-yt-dlp --js-runtimes node -f "bv*[height<=1080]+ba/b" --merge-output-format mp4 --windows-filenames --replace-in-metadata title "[.,:;\-\u2013\u2014]" "" --replace-in-metadata title "\s{2,}" " " -o "C:\claude\video-analysis\_yt-dlp_saves\%(title)s (YouTube v-%(id)s).%(ext)s" "VIDEO_URL"
-yt-dlp --js-runtimes node --skip-download --write-auto-subs --sub-langs en --windows-filenames --replace-in-metadata title "[.,:;\-\u2013\u2014]" "" --replace-in-metadata title "\s{2,}" " " -o "C:\claude\video-analysis\_yt-dlp_saves\%(title)s (YouTube v-%(id)s).%(ext)s" "VIDEO_URL"
+yt-dlp --js-runtimes node -f "bv*[height<=1080]+ba/b" --merge-output-format mp4 --windows-filenames --replace-in-metadata title "[.,:;\-\u2013\u2014]" "" --replace-in-metadata title "\s{2,}" " " -o "C:\claude\video-analysis\_yt-dlp_saves\%(title)s (SITE v-%(id)s).%(ext)s" "VIDEO_URL"
+yt-dlp --js-runtimes node --skip-download --write-subs --write-auto-subs --sub-langs en --windows-filenames --replace-in-metadata title "[.,:;\-\u2013\u2014]" "" --replace-in-metadata title "\s{2,}" " " -o "C:\claude\video-analysis\_yt-dlp_saves\%(title)s (SITE v-%(id)s).%(ext)s" "VIDEO_URL"
 ```
+ 
+For another website: if Step 1 showed the English captions under a code other than `en` (such as `en-us`), put that code in `--sub-langs`. If they are not in `vtt` format (MSN uses `ttml`), add `--convert-subs vtt` to the second command so ffmpeg converts them to VTT. If Step 1 showed no captions, skip the second command and use the Subtitle Edit steps before Step 8.
+ 
+yt-dlp is installed as a uv tool, so update it with `uv tool upgrade yt-dlp`, not `yt-dlp -U` or pip. If uv says yt-dlp is not installed, that computer may still have an older pip copy: run `uv tool install "yt-dlp[default]"`, then check with `where.exe yt-dlp` that the uv copy is listed first. If an "n challenge" warning appears, update first.
  
 The `--js-runtimes node` flag is required on this machine. Without it, yt-dlp warns that no JavaScript runtime was found and may drop formats. If that warning returns, ask Kevin to run `node --version` to confirm Node.js is installed. The `--merge-output-format mp4` flag asks for an MP4, so Step 4 has a predictable input.
  
@@ -88,8 +114,10 @@ New-Item -ItemType Directory -Force -Path "C:\claude\video-analysis\STEM\sheets"
 Move-Item "C:\claude\video-analysis\_yt-dlp_saves\STEM.en.vtt" "C:\claude\video-analysis\STEM\"
 ```
  
-If the VTT is missing from the saves folder because it was already moved, that's fine. Confirm it is in the project folder instead. Wait for "Done."
+                                                                                                                                                    
  
+If the VTT is missing from the saves folder because it was already moved, that's fine. Confirm it is in the project folder instead. If the caption file has another language tag (for example `STEM.en-US.vtt`), rename it to `STEM.en.vtt` when moving it. Wait for "Done."
+
 ## Step 6: Extract one frame per second
  
 ```
@@ -108,15 +136,24 @@ Wait for "Done." Then ask Kevin to read the `sheets` folder listing back, or rea
  
 ## Step 8: Read the sheets
  
-Read each sheet through the device link (`read_media_file` on `C:\claude\video-analysis\STEM\sheets\sheet_001.jpg`). Read the transcript from `C:\claude\video-analysis\STEM\STEM.en.vtt` with `read_text_file`. Start with `sheet_001.jpg`. For each sheet:
+**Transcript first.** Don't read the VTT with `read_text_file`. It can only return the head or tail of a file, and YouTube auto-captions run to about 200 KB of repeated, word-timed lines. Instead:
+ 
+1. If the session can't stage files yet, request folder access once for the whole root (`C:\claude\video-analysis`) with `device_request_folder_access`, so later videos need no new prompt.
+2. Stage `STEM.en.vtt` into the workspace with `device_stage_files`.
+3. Parse it in the workspace with Python into one block of narration per 20-second sheet (`sheet NNN (m:ss-m:ss)`), saved as `bins.txt`. Handle both caption styles:
+   - **YouTube auto-captions** (lines contain `<c>` word tags): skip cues shorter than 0.05 s, take only the last text line of each remaining cue, and take each word's time from its `<hh:mm:ss.mmm>` tag (the first word uses the cue start). This drops the rolling duplicate lines.
+   - **Clean captions** (uploaded, MSN-converted, or Subtitle Edit): use each cue's start time and its full text. Timestamps may be `mm:ss.mmm` without hours, so parse both forms.
+4. Before each batch, print the matching blocks from `bins.txt` with `awk`.
+ 
+**Then the sheets.** Read each sheet through the device link (`read_media_file` on `C:\claude\video-analysis\STEM\sheets\sheet_001.jpg`). Start with `sheet_001.jpg`. When a claim depends on small text (numbers, labels, screenshots), read the matching full-size frame from `frames\` (`f_NNNNN.jpg` is second NNNNN − 1). For each sheet:
  
 - Note the time range it covers.
 - Note the layout, text on screen, palette, and type.
 - Note what the narration says for the same range, using the transcript.
-Report each sheet's findings to Kevin before moving to the next sheet. Ask whether to continue after every few sheets, so he can stop early.
+Work in batches of 8 sheets, Kevin's preferred size; the last batch takes whatever is left. Read all 8 sheets, then report each one's findings in a single message, followed by a short "pattern so far" line. Then ask him to reply "Done" to continue, so he can stop early. For videos of 4 sheets or fewer, do them in one batch.
  
 ## Step 9: Write up the findings
- 
+
 Once all sheets are reviewed, produce:
  
 1. **Summary**: 3 to 5 sentences.

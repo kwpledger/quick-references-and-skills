@@ -360,6 +360,8 @@ To start a new project (local on Machine 1) and continue it as local on the Mach
 
 - `.gitignore` and `.gitattributes` must start with a dot, no prefix.
 - Adding a file to `.gitignore` does nothing once Git already tracks it. Use `git rm --cached <file>`.
+- `git add <deleted-file>` works **only if Git already tracks that file** (it matches the index entry and stages the deletion). `fatal: pathspec '...' did not match any files` means the path isn't on disk *or* in the index—usually an untracked file, an already-committed deletion, or a typo.
+
 - `Library/` should **never** be tracked. Unity regenerates it.
 - If `Temp/` gets tracked, untrack it with `git rm -r --cached Temp/`.
 - Commit often, small and focused.
